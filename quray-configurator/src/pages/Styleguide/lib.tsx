@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react'
 import { PRESET_TABLE_MIN_WIDTH_CLASS } from '@/components/library/presetTableLayout'
 
-/** Top-level category header (Foundations, Components, States, Patterns, Process). */
+/**
+ * Top-level category header (Foundations, Components, States, Patterns, Process).
+ * Extra top padding makes category breaks read wider than the section-to-section
+ * rhythm on a fast scroll.
+ */
 export function GroupHeading({
   label,
   description,
@@ -10,7 +14,7 @@ export function GroupHeading({
   description: string
 }) {
   return (
-    <div className="border-b border-border pb-4">
+    <div className="border-b border-border pb-4 pt-12">
       <h2 className="text-xs font-medium uppercase tracking-[0.2em] text-accent">
         {label}
       </h2>
@@ -32,27 +36,37 @@ export function SubgroupHeading({ label }: { label: string }) {
 /**
  * One documented component entry: anchor id, name, one-line purpose, bordered
  * demo area. Every entry on the page uses this template.
+ *
+ * `density="compact"` is for simple atoms (one component, a few inline state
+ * variants): tighter card padding and a smaller title-to-card gap so the card
+ * hugs its content. The default keeps the generous p-8 treatment that composed
+ * patterns need to breathe.
  */
 export function Section({
   id,
   title,
   purpose,
+  density = 'default',
   children,
 }: {
   id: string
   title: string
   purpose?: string
+  density?: 'default' | 'compact'
   children: ReactNode
 }) {
+  const card =
+    density === 'compact'
+      ? 'mt-4 overflow-visible rounded-lg border border-border px-6 py-5'
+      : 'mt-6 overflow-visible rounded-lg border border-border p-8'
+
   return (
     <section id={id} className="scroll-mt-8 overflow-visible">
       <h4 className="text-lg font-medium text-text-primary">{title}</h4>
       {purpose && (
         <p className="mt-1 text-sm font-light text-text-secondary">{purpose}</p>
       )}
-      <div className="mt-6 overflow-visible rounded-lg border border-border p-8">
-        {children}
-      </div>
+      <div className={card}>{children}</div>
     </section>
   )
 }

@@ -14,6 +14,7 @@ export function ButtonsActionsSections() {
 
       <Section
         id="button"
+        density="compact"
         title="Button"
         purpose="Primary call to action — one per toolbar (New preset, Update Quray)."
       >
@@ -40,6 +41,7 @@ export function ButtonsActionsSections() {
 
       <Section
         id="icon-button"
+        density="compact"
         title="Icon Button"
         purpose="48px square icon-only action on the shared square-button base."
       >
@@ -68,6 +70,7 @@ export function ButtonsActionsSections() {
 
       <Section
         id="favourites-toggle"
+        density="compact"
         title="Favourites Toggle"
         purpose="Star toggle in the Library toolbar that filters the list to favourites only."
       >

@@ -92,6 +92,7 @@ export function FeedbackOverlaysSections() {
 
       <Section
         id="tooltip"
+        density="compact"
         title="Tooltip"
         purpose="Hover bubble labelling icon-only actions."
       >
@@ -119,6 +120,7 @@ export function FeedbackOverlaysSections() {
 
       <Section
         id="toast"
+        density="compact"
         title="Toast"
         purpose="Bottom-center notification, optionally with a single undo action."
       >
@@ -133,6 +135,7 @@ export function FeedbackOverlaysSections() {
 
       <Section
         id="confirm-dialog"
+        density="compact"
         title="Confirm Dialog"
         purpose="Blocking confirmation for irreversible actions (delete, discard edits)."
       >

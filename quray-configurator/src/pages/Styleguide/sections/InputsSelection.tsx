@@ -152,6 +152,7 @@ export function InputsSelectionSections() {
 
       <Section
         id="search-field"
+        density="compact"
         title="Search Field"
         purpose="Text search used in the Library toolbar and the picker modals."
       >
@@ -167,6 +168,7 @@ export function InputsSelectionSections() {
 
       <Section
         id="filter-button"
+        density="compact"
         title="Filter Button"
         purpose="Trigger for one filter group's dropdown in the Library toolbar."
       >
@@ -195,6 +197,7 @@ export function InputsSelectionSections() {
 
       <Section
         id="filter-dropdown"
+        density="compact"
         title="Filter Dropdown"
         purpose="Multi-select option list opened by a Filter Button."
       >
@@ -217,6 +220,7 @@ export function InputsSelectionSections() {
 
       <Section
         id="active-filter-bar"
+        density="compact"
         title="Active Filter Bar"
         purpose="Summary pills for the currently applied filter groups."
       >
@@ -288,6 +292,7 @@ export function InputsSelectionSections() {
 
       <Section
         id="selection-checkbox"
+        density="compact"
         title="Selection Checkbox"
         purpose="Tri-state checkbox behind every bulk-selection surface."
       >
@@ -330,6 +335,7 @@ export function InputsSelectionSections() {
 
       <Section
         id="toggle-switch"
+        density="compact"
         title="Toggle Switch"
         purpose="On/off switch for boolean settings (zone Active/Lock, split zone)."
       >
@@ -346,6 +352,7 @@ export function InputsSelectionSections() {
 
       <Section
         id="segmented-control"
+        density="compact"
         title="Segmented Control"
         purpose="Single-choice selector for small option sets (mapping axis, distribution mode)."
       >
@@ -359,6 +366,7 @@ export function InputsSelectionSections() {
 
       <Section
         id="stepper-input"
+        density="compact"
         title="Stepper Input"
         purpose="Numeric input with ± steps and click-to-type editing (octave, CC number, split steps)."
       >

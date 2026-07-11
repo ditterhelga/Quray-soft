@@ -101,7 +101,7 @@ function SidebarNav({ activeId }: { activeId: string }) {
               category.groups.map((group, groupIndex) => (
                 <div key={group.label ?? groupIndex} className="mb-3 last:mb-0">
                   {group.label && (
-                    <p className="mb-1 px-3 text-xs font-light tracking-wide text-text-muted">
+                    <p className="mb-1 px-3 text-xs font-light uppercase tracking-wider text-text-muted opacity-60">
                       {group.label}
                     </p>
                   )}
@@ -162,7 +162,7 @@ export function Styleguide() {
       <div className="flex items-start gap-10 py-16 pl-8 pr-12 lg:gap-12 lg:py-20 lg:pl-10 lg:pr-16">
         <SidebarNav activeId={activeId} />
 
-        <main className="flex-1 space-y-20 overflow-visible">
+        <main className="flex-1 space-y-16 overflow-visible">
           <header>
             <h1 className="text-3xl font-medium text-text-primary">Quray Design System</h1>
             <p className="mt-2 text-lg font-light text-text-secondary">

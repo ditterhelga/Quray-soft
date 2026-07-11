@@ -23,6 +23,7 @@ export function StatusBadgesSections() {
 
       <Section
         id="status-pill"
+        density="compact"
         title="Status Pill"
         purpose="Header pill showing device connection or calibration state, with an optional dropdown."
       >
@@ -59,6 +60,7 @@ export function StatusBadgesSections() {
 
       <Section
         id="status-chip"
+        density="compact"
         title="Status Chip"
         purpose="Sync-status icon chip shown in the preset table's Status column and device slots."
       >
@@ -89,6 +91,7 @@ export function StatusBadgesSections() {
 
       <Section
         id="badges"
+        density="compact"
         title="Badges & Chips"
         purpose="Output, zone-count, and tag chips used in table rows and the detail panel."
       >

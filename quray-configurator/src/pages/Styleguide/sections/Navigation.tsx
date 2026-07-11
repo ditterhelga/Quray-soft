@@ -61,6 +61,7 @@ export function NavigationSections() {
 
       <Section
         id="tabs"
+        density="compact"
         title="Tabs"
         purpose="Underline page tabs switching between My Library and Explore."
       >
@@ -78,6 +79,7 @@ export function NavigationSections() {
 
       <Section
         id="view-toggle"
+        density="compact"
         title="View Toggle"
         purpose="Presets/Sets switch above the library table."
       >
@@ -92,6 +94,7 @@ export function NavigationSections() {
 
       <Section
         id="nav-item"
+        density="compact"
         title="Nav Item"
         purpose="Sidebar navigation entry (Library, My Quray, Editor)."
       >
@@ -109,6 +112,7 @@ export function NavigationSections() {
 
       <Section
         id="divider"
+        density="compact"
         title="Divider"
         purpose="Gradient hairline separator between chrome regions."
       >

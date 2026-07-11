@@ -256,6 +256,7 @@ export function FoundationsSections() {
 
       <Section
         id="spacing"
+        density="compact"
         title="Spacing"
         purpose="4px-based spacing steps used across layouts and component padding."
       >
@@ -271,6 +272,7 @@ export function FoundationsSections() {
 
       <Section
         id="radii"
+        density="compact"
         title="Radii"
         purpose="Corner radius tokens plus the two larger Tailwind sizes in active use."
       >
