@@ -1,6 +1,9 @@
 {
-  "dependencies": {
-    "@phosphor-icons/react": "^2.1.10",
-    "react-colorful": "^5.7.0"
+  "name": "quray-soft",
+  "private": true,
+  "scripts": {
+    "dev": "npm run dev --prefix quray-configurator",
+    "build": "npm run build --prefix quray-configurator",
+    "preview": "npm run preview --prefix quray-configurator"
   }
 }
