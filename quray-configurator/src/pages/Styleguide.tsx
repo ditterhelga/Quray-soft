@@ -89,12 +89,22 @@ import { SETS } from '@/data/sets'
 import { getDeviceSlotId } from '@/utils/deviceSlots'
 import { getSetPresetIds, getSetsContainingPreset } from '@/utils/setMembers'
 import {
+  CompactOutputChip,
   OutputChip,
+  TagChip,
   ZoneBadge,
   formatOutputLabel,
 } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import {
+  ConfirmDialog,
+  confirmDialogCancelClassName,
+  confirmDialogConfirmClassName,
+} from '@/components/ui/ConfirmDialog'
 import { Divider } from '@/components/ui/Divider'
+import { IconButton, squareIconButtonClassName } from '@/components/ui/IconButton'
+import { SelectionCheckbox } from '@/components/ui/SelectionCheckbox'
+import { ZoneContextMenu, useZoneContextMenuId } from '@/components/editor/ZoneContextMenu'
 import {
   FavouritesToggleButton,
   favouritesToggleClassName,
@@ -131,20 +141,38 @@ const TOC = [
       { id: 'status-pill', label: 'Status Pill' },
       { id: 'status-chip', label: 'Status Chip' },
       { id: 'button', label: 'Button' },
+      { id: 'icon-button', label: 'Icon Button' },
+      { id: 'badges', label: 'Badges & Chips' },
       { id: 'tabs', label: 'Tabs' },
       { id: 'form-controls', label: 'Form Controls' },
+      { id: 'selection-checkbox', label: 'Selection Checkbox' },
+      { id: 'tooltip', label: 'Tooltip' },
+      { id: 'divider', label: 'Divider' },
       { id: 'filter-dropdown', label: 'Filter Dropdown' },
       { id: 'active-filter-bar', label: 'Active Filter Bar' },
       { id: 'view-toggle', label: 'View Toggle' },
+      { id: 'nav-item', label: 'Nav Item' },
+      { id: 'confirm-dialog', label: 'Confirm Dialog' },
+      { id: 'toast', label: 'Toast' },
+      { id: 'zone-context-menu', label: 'Zone Context Menu' },
+    ],
+  },
+  {
+    label: 'States',
+    items: [
       { id: 'bulk-selection', label: 'Bulk Selection' },
       { id: 'preset-row', label: 'Preset Row' },
+    ],
+  },
+  {
+    label: 'Patterns',
+    items: [
       { id: 'fan-visualization', label: 'Fan Visualization' },
       { id: 'preset-detail-panel', label: 'Preset Detail Panel' },
       { id: 'set-row', label: 'Set Row' },
       { id: 'device-screen', label: 'Device Screen' },
       { id: 'set-picker', label: 'Set Picker' },
       { id: 'add-preset-picker', label: 'Add Preset Picker' },
-      { id: 'nav-item', label: 'Nav Item' },
       { id: 'preset-setup-row', label: 'Preset Setup Row' },
       { id: 'account-row', label: 'Account Row' },
       { id: 'fan-canvas', label: 'Fan Canvas' },
@@ -997,6 +1025,133 @@ function StyleguideSetKebabMenuPanel({
   )
 }
 
+function StyleguideGroupHeading({
+  label,
+  description,
+}: {
+  label: string
+  description: string
+}) {
+  return (
+    <div className="border-b border-border pb-4">
+      <h2 className="text-xs font-medium uppercase tracking-[0.2em] text-accent">
+        {label}
+      </h2>
+      <p className="mt-2 max-w-2xl text-sm font-light text-text-muted">{description}</p>
+    </div>
+  )
+}
+
+function StyleguideConfirmDialogDemo() {
+  const [open, setOpen] = useState(false)
+  const [destructive, setDestructive] = useState(false)
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-4">
+        <Button
+          onClick={() => {
+            setDestructive(false)
+            setOpen(true)
+          }}
+        >
+          Open dialog
+        </Button>
+        <button
+          type="button"
+          onClick={() => {
+            setDestructive(true)
+            setOpen(true)
+          }}
+          className={confirmDialogConfirmClassName(true)}
+        >
+          Open destructive
+        </button>
+      </div>
+      <ConfirmDialog
+        open={open}
+        title={destructive ? 'Delete preset?' : 'Discard changes?'}
+        body={
+          destructive
+            ? 'This permanently removes the preset from your library. This cannot be undone.'
+            : 'Your unsaved edits will be lost if you leave now.'
+        }
+        confirmLabel={destructive ? 'Delete' : 'Discard'}
+        cancelLabel="Cancel"
+        destructive={destructive}
+        onConfirm={() => setOpen(false)}
+        onCancel={() => setOpen(false)}
+      />
+    </>
+  )
+}
+
+function StyleguideToastDemo() {
+  const [plain, setPlain] = useState(false)
+  const [withAction, setWithAction] = useState(false)
+
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <Button onClick={() => setPlain(true)}>Show toast</Button>
+      <button
+        type="button"
+        onClick={() => setWithAction(true)}
+        className={confirmDialogCancelClassName()}
+      >
+        Show toast with undo
+      </button>
+      {plain && (
+        <Toast message="Preset saved to library." onDismiss={() => setPlain(false)} />
+      )}
+      {withAction && (
+        <Toast
+          message="Removed Bassline Filter Sweep from Quray."
+          actionLabel="Undo"
+          onAction={() => undefined}
+          onDismiss={() => setWithAction(false)}
+          durationMs={60000}
+        />
+      )}
+    </div>
+  )
+}
+
+function StyleguideZoneContextMenuDemo() {
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
+  const menuId = useZoneContextMenuId()
+  const [locked, setLocked] = useState(false)
+  const [active, setActive] = useState(true)
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={(event) => setMenu({ x: event.clientX, y: event.clientY })}
+        onContextMenu={(event) => {
+          event.preventDefault()
+          setMenu({ x: event.clientX, y: event.clientY })
+        }}
+        className="flex h-32 w-full items-center justify-center rounded-lg border border-dashed border-border-subtle bg-bg-active text-sm font-light text-text-muted transition-colors duration-[120ms] hover:bg-bg-row-hover"
+      >
+        Click or right-click to open the zone menu
+      </button>
+      <ZoneContextMenu
+        open={menu !== null}
+        x={menu?.x ?? 0}
+        y={menu?.y ?? 0}
+        menuId={menuId}
+        isLocked={locked}
+        isActive={active}
+        onDuplicate={() => undefined}
+        onDelete={() => undefined}
+        onToggleLocked={() => setLocked((value) => !value)}
+        onToggleActive={() => setActive((value) => !value)}
+        onClose={() => setMenu(null)}
+      />
+    </>
+  )
+}
+
 export function Styleguide() {
   const colorValues = useResolvedColors()
   const [activeId, setActiveId] = useState<string>(TOC[0].items[0].id)
@@ -1065,6 +1220,11 @@ export function Styleguide() {
               <Divider />
             </div>
           </header>
+
+          <StyleguideGroupHeading
+            label="Foundations"
+            description="Design tokens resolved live from tokens.css — color, type scale, spacing, and radii. Everything below is built from these."
+          />
 
           <Section id="colors" title="Colors">
             <div className="space-y-10">
@@ -1138,6 +1298,11 @@ export function Styleguide() {
               ))}
             </div>
           </Section>
+
+          <StyleguideGroupHeading
+            label="Components"
+            description="Reusable primitives, each rendered from the real product component. Usage notes call out the props/variants that exist and any rule worth knowing."
+          />
 
           <Section id="status-pill" title="Status Pill">
             <div className="space-y-10">
@@ -1217,6 +1382,80 @@ export function Styleguide() {
             <p className="mt-6 text-sm font-light text-text-muted">
               Primary action — accent fill, 48px height, rounded-lg, Plus icon.
             </p>
+            <p className="mt-2 text-sm font-light text-text-muted">
+              <code className="font-mono text-xs text-text-secondary">Button</code> · single
+              <code className="font-mono text-xs text-text-secondary"> variant="primary"</code> ·
+              optional <code className="font-mono text-xs text-text-secondary">icon</code> (Phosphor)
+              · forwards all native button props (onClick, disabled, type…).
+            </p>
+          </Section>
+
+          <Section id="icon-button" title="Icon Button">
+            <div className="flex flex-wrap items-end gap-8">
+              <div className="flex flex-col gap-2">
+                <span className="text-xs text-text-muted">Default</span>
+                <IconButton icon={Star} aria-label="Favourite" />
+              </div>
+              <div className="flex flex-col gap-2">
+                <span className="text-xs text-text-muted">Hover</span>
+                <button
+                  type="button"
+                  className={squareIconButtonClassName(true)}
+                  aria-label="Favourite hover preview"
+                >
+                  <Star size={20} weight="regular" className="text-text-muted" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+            <p className="mt-6 text-sm font-light text-text-muted">
+              48×48px square icon button (
+              <code className="font-mono text-xs text-text-secondary">squareIconButtonClassName</code>
+              ) · rounded-lg · border-border · bg-base → bg-hover on hover · muted icon. Shared base
+              for <code className="font-mono text-xs text-text-secondary">FavouritesToggleButton</code>{' '}
+              and the Preset Detail Panel action buttons. Defaults to a Star icon; pass any Phosphor
+              icon and an <code className="font-mono text-xs text-text-secondary">aria-label</code>.
+            </p>
+          </Section>
+
+          <Section id="badges" title="Badges & Chips">
+            <div className="space-y-10">
+              <div>
+                <p className="mb-4 text-xs font-light uppercase tracking-wide text-text-muted">
+                  Output chip · Zone badge
+                </p>
+                <div className="flex flex-wrap items-center gap-4">
+                  <OutputChip label={formatOutputLabel('MIDI Note')} />
+                  <OutputChip label={formatOutputLabel('MIDI CC')} />
+                  <OutputChip label={formatOutputLabel('CV')} />
+                  <ZoneBadge count={6} />
+                </div>
+                <p className="mt-4 text-sm font-light text-text-muted">
+                  bg-chip fill · rounded-sm · px-3 py-1 · 14px font-light at 70% opacity · no border.
+                  <code className="font-mono text-xs text-text-secondary"> ZoneBadge</code> adds a
+                  mono light weight for the numeric count.{' '}
+                  <code className="font-mono text-xs text-text-secondary">formatOutputLabel</code>{' '}
+                  maps <code className="font-mono text-xs text-text-secondary">OutputType</code> →
+                  short label (Note / CC / CV).
+                </p>
+              </div>
+              <div>
+                <p className="mb-4 text-xs font-light uppercase tracking-wide text-text-muted">
+                  Compact variants (Preset Detail Panel)
+                </p>
+                <div className="flex flex-wrap items-center gap-4">
+                  <CompactOutputChip label={formatOutputLabel('MIDI Note')} />
+                  <CompactOutputChip label={formatOutputLabel('MIDI CC')} />
+                  <TagChip label="Ambient" />
+                  <TagChip label="Bass" />
+                </div>
+                <p className="mt-4 text-sm font-light text-text-muted">
+                  <code className="font-mono text-xs text-text-secondary">CompactOutputChip</code> and{' '}
+                  <code className="font-mono text-xs text-text-secondary">TagChip</code> — px-2 py-0.5,
+                  12px text · used in the detail panel metadata grid and preset tag lists where the
+                  full-size chip is too tall.
+                </p>
+              </div>
+            </div>
           </Section>
 
           <Section id="tabs" title="Tabs">
@@ -1349,6 +1588,70 @@ export function Styleguide() {
             </div>
           </Section>
 
+          <Section id="selection-checkbox" title="Selection Checkbox">
+            <div className="flex flex-wrap items-end gap-10">
+              <div className="flex flex-col items-center gap-3">
+                <SelectionCheckbox checked={false} onToggle={() => undefined} ariaLabel="Unchecked" />
+                <span className="text-xs text-text-muted">Unchecked</span>
+              </div>
+              <div className="flex flex-col items-center gap-3">
+                <SelectionCheckbox checked indeterminate onToggle={() => undefined} ariaLabel="Indeterminate" />
+                <span className="text-xs text-text-muted">Indeterminate</span>
+              </div>
+              <div className="flex flex-col items-center gap-3">
+                <SelectionCheckbox checked onToggle={() => undefined} ariaLabel="Checked" />
+                <span className="text-xs text-text-muted">Checked</span>
+              </div>
+              <div className="flex flex-col items-center gap-3">
+                <SelectionCheckbox checked compact onToggle={() => undefined} ariaLabel="Compact checked" />
+                <span className="text-xs text-text-muted">Compact</span>
+              </div>
+            </div>
+            <p className="mt-6 text-sm font-light text-text-muted">
+              16px box with accent fill when checked/indeterminate, border-checkbox when empty ·
+              tri-state via <code className="font-mono text-xs text-text-secondary">indeterminate</code>{' '}
+              (renders a minus) · <code className="font-mono text-xs text-text-secondary">compact</code>{' '}
+              shrinks the hit target from 28px to 16px for dense inner rows · stops click propagation
+              so row clicks don't fire. Used by preset/set rows, table select-all, filter dropdown,
+              add-preset picker, and device slots.
+            </p>
+          </Section>
+
+          <Section id="tooltip" title="Tooltip">
+            <div className="flex flex-wrap items-center gap-12 py-8">
+              {(['top', 'right', 'bottom', 'bottom-end'] as const).map((side) => (
+                <Tooltip key={side} content={`Tooltip · ${side}`} side={side}>
+                  <button
+                    type="button"
+                    className={squareIconButtonClassName()}
+                    aria-label={`Tooltip ${side} preview`}
+                  >
+                    <Star size={20} weight="regular" className="text-text-muted" aria-hidden="true" />
+                  </button>
+                </Tooltip>
+              ))}
+            </div>
+            <p className="mt-6 text-sm font-light text-text-muted">
+              Hover-only bubble (bg-hover, font-light muted, arrow pointer). Wraps a single element ·{' '}
+              <code className="font-mono text-xs text-text-secondary">side</code> = top (default) /
+              right / bottom / bottom-end · <code className="font-mono text-xs text-text-secondary">disabled</code>{' '}
+              renders the child bare. Desktop-only — no touch hover. Custom{' '}
+              <code className="font-mono text-xs text-text-secondary">className</code> lets callers
+              re-anchor the wrapper (used by preset-row action tooltips).
+            </p>
+          </Section>
+
+          <Section id="divider" title="Divider">
+            <div className="max-w-xl py-4">
+              <Divider />
+            </div>
+            <p className="mt-6 text-sm font-light text-text-muted">
+              1px full-width separator with a border-subtle gradient that fades at both ends
+              (role="separator"). Used under the Header, in the Sidebar, and between Zone Settings
+              sections.
+            </p>
+          </Section>
+
           <Section id="filter-dropdown" title="Filter Dropdown">
             <div className="flex flex-wrap items-start gap-10">
               <StyleguideFilterDropdownPanel
@@ -1429,6 +1732,62 @@ export function Styleguide() {
               the right when Sets is active.
             </p>
           </Section>
+
+          <Section id="nav-item" title="Nav Item">
+            <div className="flex max-w-xs flex-col gap-6">
+              <StyleguideNavDemo state="default" label="Default" />
+              <StyleguideNavDemo state="active" label="Active" />
+              <StyleguideNavDemo state="hover" label="Hover" />
+            </div>
+            <p className="mt-6 text-sm font-light text-text-muted">
+              Sidebar navigation entry (<code className="font-mono text-xs text-text-secondary">navLinkClass</code>).
+              Active adds a 3px accent rail on the left edge and a bg-active surface; hover brightens
+              text and adds a faint tint. Icon + label; collapses to icon-only in the collapsed sidebar.
+            </p>
+          </Section>
+
+          <Section id="confirm-dialog" title="Confirm Dialog">
+            <StyleguideConfirmDialogDemo />
+            <p className="mt-6 text-sm font-light text-text-muted">
+              Centered modal with dimmed backdrop · Escape or backdrop click cancels · title + body ·
+              Cancel (ghost) and Confirm buttons. <code className="font-mono text-xs text-text-secondary">destructive</code>{' '}
+              recolors Confirm to the error tint. Used for irreversible actions (delete preset/set,
+              discard unsaved edits). Props:{' '}
+              <code className="font-mono text-xs text-text-secondary">open, title, body, confirmLabel?, cancelLabel?, destructive?, onConfirm, onCancel</code>.
+            </p>
+          </Section>
+
+          <Section id="toast" title="Toast">
+            <StyleguideToastDemo />
+            <p className="mt-6 text-sm font-light text-text-muted">
+              Bottom-center notification (bg-active, border, shadow) · auto-dismisses after{' '}
+              <code className="font-mono text-xs text-text-secondary">durationMs</code> (default 4s).
+              With an <code className="font-mono text-xs text-text-secondary">actionLabel</code> +{' '}
+              <code className="font-mono text-xs text-text-secondary">onAction</code> it becomes an
+              interactive undo toast (longer duration in practice). Position overridable via{' '}
+              <code className="font-mono text-xs text-text-secondary">positionClassName</code>.
+            </p>
+          </Section>
+
+          <Section id="zone-context-menu" title="Zone Context Menu">
+            <div className="max-w-xl">
+              <StyleguideZoneContextMenuDemo />
+            </div>
+            <p className="mt-6 text-sm font-light text-text-muted">
+              Right-click menu for a zone on the editor canvas — portal-rendered at fixed cursor
+              coordinates. Items: Duplicate · Delete (error color) · Lock/Unlock · Activate/Deactivate
+              (labels flip on <code className="font-mono text-xs text-text-secondary">isLocked</code>/
+              <code className="font-mono text-xs text-text-secondary">isActive</code>). Closes on
+              outside-click or Escape. In the app it is driven by{' '}
+              <code className="font-mono text-xs text-text-secondary">EditorZoneOverlays</code> off the
+              editor zones context.
+            </p>
+          </Section>
+
+          <StyleguideGroupHeading
+            label="States"
+            description="Interactive components shown across their state variants side by side — rest, hover, selected, expanded, renaming, sync status, and drag."
+          />
 
           <Section id="bulk-selection" title="Bulk Selection">
             <div className="space-y-10">
@@ -1811,6 +2170,11 @@ export function Styleguide() {
             </p>
           </Section>
 
+          <StyleguideGroupHeading
+            label="Patterns"
+            description="Composed examples — multiple components working together as they appear in the real Library, Device, and Editor screens."
+          />
+
           <Section id="fan-visualization" title="Fan Visualization">
             <div>
               <p className="mb-4 text-xs font-light uppercase tracking-wide text-text-muted">
@@ -2128,17 +2492,6 @@ export function Styleguide() {
                 footer shows selection count and Add button.
               </p>
             </div>
-          </Section>
-
-          <Section id="nav-item" title="Nav Item">
-            <div className="flex max-w-xs flex-col gap-6">
-              <StyleguideNavDemo state="default" label="Default" />
-              <StyleguideNavDemo state="active" label="Active" />
-              <StyleguideNavDemo state="hover" label="Hover" />
-            </div>
-            <p className="mt-6 text-sm font-light text-text-muted">
-              Sidebar navigation entry.
-            </p>
           </Section>
 
           <Section id="preset-setup-row" title="Preset Setup Row">
@@ -2465,6 +2818,11 @@ export function Styleguide() {
               </p>
             </div>
           </Section>
+
+          <StyleguideGroupHeading
+            label="Process"
+            description="Notes on where the prototype intentionally diverges from production — read before extending these screens."
+          />
 
           <Section id="process-notes" title="Process Notes">
             <div className="space-y-10">
