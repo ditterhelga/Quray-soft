@@ -244,7 +244,7 @@ export function PatternsDeviceSections() {
             toolbar and status, then the working-set slot list. Slot row components are
             documented in Device Screen above.
           </p>
-          <p className="text-xs font-light uppercase tracking-wide text-text-primary">
+          <p className="text-xs font-light uppercase tracking-wide text-text-muted">
             Components
           </p>
           <ul className="list-inside list-disc space-y-1 font-mono text-xs text-text-secondary">

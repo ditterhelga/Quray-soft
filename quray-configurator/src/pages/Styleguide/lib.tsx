@@ -2,9 +2,10 @@ import type { ReactNode } from 'react'
 import { PRESET_TABLE_MIN_WIDTH_CLASS } from '@/components/library/presetTableLayout'
 
 /**
- * Top-level category header (Foundations, Components, States, Patterns, Process).
- * Extra top padding makes category breaks read wider than the section-to-section
- * rhythm on a fast scroll.
+ * Heading level 1 of 3: top-level category (Foundations, Components, States,
+ * Patterns, Process). Largest heading on the page — full-contrast uppercase at
+ * the product's heaviest weight (500; Space Grotesk ships no bold). Extra top
+ * padding makes category breaks read wider than the section-to-section rhythm.
  */
 export function GroupHeading({
   label,
@@ -15,7 +16,7 @@ export function GroupHeading({
 }) {
   return (
     <div className="border-b border-border pb-4 pt-12">
-      <h2 className="text-xs font-medium uppercase tracking-[0.2em] text-accent">
+      <h2 className="text-xl font-medium uppercase tracking-wide text-text-primary">
         {label}
       </h2>
       <p className="mt-2 max-w-2xl text-sm font-light text-text-muted">{description}</p>
@@ -23,10 +24,14 @@ export function GroupHeading({
   )
 }
 
-/** Functional subgroup header within a category (Buttons & Actions, Inputs & Selection, …). */
+/**
+ * Heading level 2 of 3: functional subgroup within a category (Buttons &
+ * Actions, Inputs & Selection, …). Uppercase like level 1 but smaller and
+ * secondary-colored so it reads subordinate.
+ */
 export function SubgroupHeading({ label }: { label: string }) {
   return (
-    <h3 className="flex items-center gap-4 text-sm font-medium tracking-wide text-text-secondary">
+    <h3 className="flex items-center gap-4 text-lg font-medium uppercase tracking-wide text-text-secondary">
       {label}
       <span className="h-px flex-1 bg-border" aria-hidden="true" />
     </h3>
@@ -35,7 +40,9 @@ export function SubgroupHeading({ label }: { label: string }) {
 
 /**
  * One documented component entry: anchor id, name, one-line purpose, bordered
- * demo area. Every entry on the page uses this template.
+ * demo area. Every entry on the page uses this template. The title is heading
+ * level 3 of 3: sentence case, full contrast, smaller than both group levels —
+ * content, not a label.
  *
  * `density="compact"` is for simple atoms (one component, a few inline state
  * variants): tighter card padding and a smaller title-to-card gap so the card
@@ -62,7 +69,7 @@ export function Section({
 
   return (
     <section id={id} className="scroll-mt-8 overflow-visible">
-      <h4 className="text-lg font-medium text-text-primary">{title}</h4>
+      <h4 className="text-base font-medium text-text-primary">{title}</h4>
       {purpose && (
         <p className="mt-1 text-sm font-light text-text-secondary">{purpose}</p>
       )}

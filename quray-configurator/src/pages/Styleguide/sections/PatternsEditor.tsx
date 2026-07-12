@@ -309,7 +309,7 @@ export function PatternsEditorSections() {
               96° sector grid, coloured zone arc sectors, selection highlight, edge-resize,
               move, and drag-to-draw creation.
             </p>
-            <p className="text-xs font-light uppercase tracking-wide text-text-primary">
+            <p className="text-xs font-light uppercase tracking-wide text-text-muted">
               Props
             </p>
             <ul className="list-inside list-disc space-y-1 font-mono text-xs text-text-secondary">
@@ -344,7 +344,7 @@ export function PatternsEditorSections() {
             enabled shows distribution mode (Linear / Jump 2 / Jump 3 / Random), Steps
             stepper (2–12), and a live piano-roll preview strip of the resulting note names.
           </p>
-          <p className="text-xs font-light uppercase tracking-wide text-text-primary">Props</p>
+          <p className="text-xs font-light uppercase tracking-wide text-text-muted">Props</p>
           <ul className="list-inside list-disc space-y-1 font-mono text-xs text-text-secondary">
             <li>mapping: ZoneMapping</li>
             <li>isOpen: boolean</li>
@@ -397,7 +397,7 @@ export function PatternsEditorSections() {
             320px (<Code>w-80</Code>) sidebar with bg-sidebar and border-panel left edge ·
             scrolls when content overflows.
           </p>
-          <p className="text-xs font-light uppercase tracking-wide text-text-primary">Props</p>
+          <p className="text-xs font-light uppercase tracking-wide text-text-muted">Props</p>
           <ul className="list-inside list-disc space-y-1 font-mono text-xs text-text-secondary">
             <li>selectedZoneId: string | null</li>
             <li>zones: EditorZone[]</li>
