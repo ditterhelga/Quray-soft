@@ -41,8 +41,8 @@ export const TOC: TocCategory[] = [
       {
         label: 'Buttons & Actions',
         items: [
-          { id: 'button', label: 'Button' },
-          { id: 'icon-button', label: 'Icon Button' },
+          { id: 'button', label: 'Button Family' },
+          { id: 'icon-button', label: 'Icon Button Family' },
           { id: 'favourites-toggle', label: 'Favourites Toggle' },
         ],
       },
