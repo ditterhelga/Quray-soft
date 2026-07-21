@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+quray-configurator/node_modules/
+
+# Build
+quray-configurator/dist/
+dist/
+
+# Vite
+quray-configurator/node_modules/.vite/
+*.local
+
+# Logs / caches
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+*.tsbuildinfo
+
+# Env
+.env
+.env.*
+!.env.example

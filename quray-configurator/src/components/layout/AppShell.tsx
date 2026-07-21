@@ -1,9 +1,5 @@
 import { Outlet, useLocation } from 'react-router-dom'
-import { DeviceSettingsModal } from '@/components/DeviceSettingsModal'
-import {
-  DeviceSettingsProvider,
-  useDeviceSettings,
-} from '@/context/DeviceSettingsContext'
+import { DeviceModalsProvider, useDeviceModals } from '@/context/DeviceModalsContext'
 import { SidebarProvider, useSidebar } from '@/context/SidebarContext'
 import { EditorZonesProvider } from '@/context/EditorZonesContext'
 import { EditorZoneOverlays } from '@/components/editor/EditorZoneOverlays'
@@ -12,7 +8,7 @@ import { Sidebar } from './Sidebar'
 
 function AppShellContent() {
   const { isCollapsed, onCollapsedChange } = useSidebar()
-  const { isOpen, openDeviceSettings, closeDeviceSettings } = useDeviceSettings()
+  const { openDeviceSettings, openConnectedDevices } = useDeviceModals()
   const location = useLocation()
   const isLibraryPage =
     location.pathname === '/' || location.pathname === '/full'
@@ -24,6 +20,7 @@ function AppShellContent() {
           isCollapsed={isCollapsed}
           onCollapsedChange={onCollapsedChange}
           onOpenDeviceSettings={openDeviceSettings}
+          onOpenConnectedDevices={openConnectedDevices}
         />
         <div className="flex min-h-0 flex-1 flex-col bg-bg-base">
           {!isLibraryPage && <Header />}
@@ -32,7 +29,6 @@ function AppShellContent() {
           </main>
         </div>
       </div>
-      <DeviceSettingsModal open={isOpen} onClose={closeDeviceSettings} />
       <EditorZoneOverlays />
     </>
   )
@@ -40,12 +36,12 @@ function AppShellContent() {
 
 export function AppShell() {
   return (
-    <DeviceSettingsProvider>
-      <SidebarProvider>
-        <EditorZonesProvider>
+    <SidebarProvider>
+      <EditorZonesProvider>
+        <DeviceModalsProvider>
           <AppShellContent />
-        </EditorZonesProvider>
-      </SidebarProvider>
-    </DeviceSettingsProvider>
+        </DeviceModalsProvider>
+      </EditorZonesProvider>
+    </SidebarProvider>
   )
 }

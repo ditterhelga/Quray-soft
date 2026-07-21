@@ -1,5 +1,6 @@
 import {
   Faders,
+  PlugsConnected,
   Question,
   SignOut,
   User,
@@ -39,9 +40,13 @@ function AccountMenuItem({ icon: IconComponent, label, onClick }: AccountMenuIte
 
 type AccountMenuProps = {
   onOpenDeviceSettings: () => void
+  onOpenConnectedDevices: () => void
 }
 
-export function AccountMenu({ onOpenDeviceSettings }: AccountMenuProps) {
+export function AccountMenu({
+  onOpenDeviceSettings,
+  onOpenConnectedDevices,
+}: AccountMenuProps) {
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const menuId = useId()
@@ -110,6 +115,11 @@ export function AccountMenu({ onOpenDeviceSettings }: AccountMenuProps) {
             label="Device settings"
             onClick={() => handleItemClick(onOpenDeviceSettings)}
           />
+          <AccountMenuItem
+            icon={PlugsConnected}
+            label="Connected devices"
+            onClick={() => handleItemClick(onOpenConnectedDevices)}
+          />
           <MenuDivider />
           <AccountMenuItem
             icon={Question}
@@ -119,7 +129,7 @@ export function AccountMenu({ onOpenDeviceSettings }: AccountMenuProps) {
           <MenuDivider />
           <AccountMenuItem
             icon={SignOut}
-            label="Log out"
+            label="Sign out"
             onClick={() => handleItemClick()}
           />
         </div>

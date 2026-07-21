@@ -37,6 +37,7 @@ type SetListProps = {
   onSetRenameCancel?: () => void
   onToggleSetFavourite?: (setId: string) => void
   onSetPresetAction?: (actionId: string, setId: string, presetId: string) => void
+  onSendSetToQuray?: (setId: string) => void
   onAddPresetToSet?: (setId: string) => void
   onNewSet?: () => void
 }
@@ -256,6 +257,7 @@ export function PresetListBody({
   onSetRenameCancel = () => undefined,
   onToggleSetFavourite = () => undefined,
   onSetPresetAction = () => undefined,
+  onSendSetToQuray = () => undefined,
   onAddPresetToSet = () => undefined,
   onNewSet,
   view,
@@ -311,6 +313,9 @@ export function PresetListBody({
               onSetAction={onSetAction}
               onPresetRowClick={onRowClick}
               onSetPresetAction={onSetPresetAction}
+              onSetStatusChipSend={
+                set.members.length > 0 ? () => onSendSetToQuray(set.id) : undefined
+              }
               onAddPresetToSet={onAddPresetToSet}
               onReorderPresets={onReorderPresets}
               bulkSelectionEnabled={bulkSelectionEnabled}
@@ -349,6 +354,7 @@ export function PresetListBody({
           onRenameSave={(name) => onRenameSave(preset.id, name)}
           onRenameCancel={onRenameCancel}
           onPresetAction={onPresetAction}
+          onStatusChipSend={() => onPresetAction('send-to-quray', preset.id)}
           onRowClick={onRowClick ? () => onRowClick(preset.id) : undefined}
           bulkSelectionEnabled={bulkSelectionEnabled}
           bulkActive={bulkActive}

@@ -391,6 +391,43 @@ export function Library({ mode = 'full' }: LibraryProps) {
     )
   }
 
+  function handleSendSetToQuray(setId: string) {
+    const set = sets.find((entry) => entry.id === setId)
+    if (!set || set.members.length === 0) {
+      return
+    }
+
+    for (const member of set.members) {
+      const preset = presets.find((entry) => entry.id === member.presetId)
+      sendPresetToDevice(member.presetId, preset ?? undefined)
+    }
+
+    setSets((current) =>
+      current.map((entry) =>
+        entry.id !== setId
+          ? entry
+          : {
+              ...entry,
+              members: entry.members.map((member) => ({
+                ...member,
+                syncStatus: 'synced' as const,
+              })),
+            },
+      ),
+    )
+
+    const count = set.members.length
+    setToast({
+      message:
+        count === 1
+          ? '1 preset sent to Quray.'
+          : `${count} presets sent to Quray.`,
+      actionLabel: 'View Device page',
+      onAction: () => navigate('/device'),
+      key: Date.now(),
+    })
+  }
+
   function handleNavigateToSet(setId: string) {
     setView('sets')
     setExpandedSetIds(new Set([setId]))
@@ -610,6 +647,25 @@ export function Library({ mode = 'full' }: LibraryProps) {
 
     if (actionId === 'move-to-set') {
       setSetPicker({ mode: 'move-to-set', presetId, sourceSetId: setId })
+      return
+    }
+
+    if (actionId === 'send-to-quray') {
+      handleSendPresetToQuray(presetId)
+      setSets((current) =>
+        current.map((set) =>
+          set.id !== setId
+            ? set
+            : {
+                ...set,
+                members: set.members.map((member) =>
+                  member.presetId === presetId
+                    ? { ...member, syncStatus: 'synced' as const }
+                    : member,
+                ),
+              },
+        ),
+      )
       return
     }
 
@@ -891,12 +947,7 @@ export function Library({ mode = 'full' }: LibraryProps) {
     }
 
     if (actionId === 'send-to-quray') {
-      sendSetToDevice(setId)
-      setToast({
-        message: 'Added to your Quray.',
-        actionLabel: 'View Device page',
-        onAction: () => navigate('/device'),
-      })
+      handleSendSetToQuray(setId)
       return
     }
 
@@ -1012,6 +1063,7 @@ export function Library({ mode = 'full' }: LibraryProps) {
     onSetRenameCancel: handleSetRenameCancel,
     onToggleSetFavourite: toggleFavourite,
     onSetPresetAction: handleSetPresetAction,
+    onSendSetToQuray: handleSendSetToQuray,
     onAddPresetToSet: handleOpenAddPresetPicker,
     panelOpen: view === 'presets' && selectedPresetId !== null,
   }

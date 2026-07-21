@@ -106,6 +106,7 @@ type SidebarProps = {
   isCollapsed: boolean
   onCollapsedChange: (collapsed: boolean) => void
   onOpenDeviceSettings: () => void
+  onOpenConnectedDevices: () => void
 }
 
 type PresetColorPopoverProps = {
@@ -585,6 +586,7 @@ export function Sidebar({
   isCollapsed,
   onCollapsedChange,
   onOpenDeviceSettings,
+  onOpenConnectedDevices,
 }: SidebarProps) {
   const location = useLocation()
   const [searchParams] = useSearchParams()
@@ -1062,6 +1064,7 @@ export function Sidebar({
       <AccountRow
         isCollapsed={isCollapsed}
         onOpenDeviceSettings={onOpenDeviceSettings}
+        onOpenConnectedDevices={onOpenConnectedDevices}
         onCollapsedChange={onCollapsedChange}
       />
     </aside>

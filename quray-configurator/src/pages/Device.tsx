@@ -2,9 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useDeviceContext } from '@/context/DeviceContext'
 import { usePresetsContext } from '@/context/PresetsContext'
-import { DeviceStatusBlock } from '@/components/device/DeviceStatusBlock'
 import { DeviceToolbar } from '@/components/device/DeviceToolbar'
-import { DeviceSettingsModal } from '@/components/device/DeviceSettingsModal'
 import { DeviceWorkingSetList } from '@/components/device/DeviceWorkingSetList'
 import { Toast } from '@/components/ui/Toast'
 import {
@@ -21,13 +19,6 @@ import {
   type DevicePresetSyncMap,
 } from '@/utils/deviceSyncStatus'
 import { getDeviceSlotId, getDeviceSlotName } from '@/utils/deviceSlots'
-
-// PLACEHOLDER — all device status values await dev confirmation.
-const PLACEHOLDER_DEVICE_STATUS = {
-  usedMb: 2.1,
-  totalMb: 8,
-  firmwareVersion: '1.22',
-} as const
 
 type ToastState = {
   message: string
@@ -59,8 +50,6 @@ export function Device() {
   const [removedSlotCount, setRemovedSlotCount] = useState(0)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set())
   const [toast, setToast] = useState<ToastState | null>(null)
-  const [settingsOpen, setSettingsOpen] = useState(false)
-  void settingsOpen
   const { fullSets, freshSets } = usePresetsContext()
 
   useEffect(() => {
@@ -239,15 +228,13 @@ export function Device() {
   return (
     <>
       <div className="bg-bg-base">
-        <div className="hero-glow pb-8">
+        <div className="hero-glow pb-6">
           <DeviceToolbar
             hasStagedChanges={hasStagedChanges}
             arrangementChangeCount={arrangementChangeCount}
             updateCount={needsSyncCount}
             onUpdateQuray={handleUpdateQuray}
-            onOpenSettings={() => setSettingsOpen(true)}
           />
-          <DeviceStatusBlock status={PLACEHOLDER_DEVICE_STATUS} />
         </div>
 
         <DeviceWorkingSetList
@@ -266,12 +253,6 @@ export function Device() {
           onBulkRemove={handleBulkRemove}
         />
       </div>
-
-      <DeviceSettingsModal
-        open={settingsOpen}
-        firmwareVersion={PLACEHOLDER_DEVICE_STATUS.firmwareVersion}
-        onClose={() => setSettingsOpen(false)}
-      />
 
       {toast && (
         <Toast

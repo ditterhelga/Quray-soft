@@ -9,8 +9,8 @@ import {
   deviceInnerPresetRowContentClassName,
   deviceSlotInnerRowSpacerClassName,
 } from '@/components/device/deviceSlotLayout'
-import { StatusChip, getSyncStatusLabel } from '@/components/ui/StatusChip'
-import { Tooltip } from '@/components/ui/Tooltip'
+import { StatusChipCell } from '@/components/ui/StatusChipCell'
+import { getSyncStatusLabel } from '@/components/ui/StatusChip'
 import type { DeviceSyncStatus } from '@/data/deviceWorkingSet'
 import type { Preset } from '@/types'
 
@@ -43,11 +43,7 @@ export function DeviceInnerPresetRow({
               </p>
             </div>
             <div className={DEVICE_TABLE_STATUS_CELL}>
-              <Tooltip content={statusLabel} className="relative inline-flex shrink-0">
-                <span aria-label={statusLabel}>
-                  <StatusChip status={deviceSyncStatus} />
-                </span>
-              </Tooltip>
+              <StatusChipCell status={deviceSyncStatus} label={statusLabel} />
               <div className={DEVICE_TABLE_STATUS_ACTIONS_SLOT}>
                 <DeviceInnerPresetActions onEdit={onEdit} forceHover={forceHover} />
               </div>

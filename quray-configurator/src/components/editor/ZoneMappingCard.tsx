@@ -1,7 +1,8 @@
-import { CaretRight, Check, MagnifyingGlass, PencilSimple, Trash } from '@phosphor-icons/react'
+import { CaretRight, Check, MagnifyingGlass, Trash } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { MIDI_DEVICES, findMidiDevice } from '@/components/editor/midiDevices'
+import { findMidiDevice } from '@/components/editor/midiDevices'
+import { MidiDeviceSearchPanel } from '@/components/editor/MidiDeviceSearchPanel'
 import {
   CHORD_TYPES,
   createDefaultMapping,
@@ -157,8 +158,6 @@ function CCDevicePopover({
   onClose: () => void
 }) {
   const popoverRef = useRef<HTMLDivElement>(null)
-  const [search, setSearch] = useState('')
-  const [editMode, setEditMode] = useState(false)
   const [position, setPosition] = useState({ top: 0, left: 0 })
 
   useEffect(() => {
@@ -189,127 +188,25 @@ function CCDevicePopover({
     }
   }, [anchorRef, onClose])
 
-  const myDeviceObjects = myDevices
-    .map((id) => MIDI_DEVICES.find((d) => d.id === id))
-    .filter(Boolean) as import('@/components/editor/midiDevices').MidiDevice[]
-
-  const searchResults = search.length > 0
-    ? MIDI_DEVICES.filter(
-        (d) =>
-          d.name.toLowerCase().includes(search.toLowerCase()) &&
-          !myDevices.includes(d.id)
-      )
-    : []
-
   return createPortal(
     <div
       ref={popoverRef}
       style={{ position: 'fixed', top: position.top, left: position.left, zIndex: 50, width: 264 }}
       className="rounded-xl border border-border-subtle bg-bg-elevated shadow-lg animate-[dropdown-enter_150ms_ease-out_both] overflow-hidden"
     >
-      {/* Search */}
-      <div className="flex items-center gap-2 border-b border-border-subtle px-6 py-3">
-        <MagnifyingGlass size={14} className="shrink-0 text-text-muted" />
-        <input
-          autoFocus
-          type="text"
-          placeholder="Search to add devices..."
-          value={search}
-          onChange={(e) => { setSearch(e.target.value); setEditMode(false) }}
-          className="min-w-0 flex-1 bg-transparent text-sm font-light text-text-primary outline-none placeholder:text-text-muted"
-        />
-      </div>
-
-      <div style={{ maxHeight: 320, overflowY: 'auto' }} className="pb-3">
-        {/* My devices section */}
-        {myDeviceObjects.length > 0 && search === '' && (
-          <div className="pb-2">
-            <div className="flex items-center justify-between px-6 pt-5 pb-3">
-              <p className="text-xs uppercase tracking-wide text-text-muted">My devices</p>
-              <button
-                type="button"
-                onClick={() => setEditMode(v => !v)}
-                className="flex h-5 w-5 cursor-pointer items-center justify-center text-text-muted transition-colors duration-[120ms] hover:text-text-primary"
-              >
-                {editMode
-                  ? <span className="text-xs font-light">Done</span>
-                  : <PencilSimple size={16} weight="regular" />
-                }
-              </button>
-            </div>
-            <ul className="flex flex-col gap-0.5">
-              {myDeviceObjects.map((device) => {
-                const isSelected = device.id === selectedDeviceId
-                return (
-                  <li key={device.id}>
-                    <div
-                      className={`flex min-h-9 items-start justify-between gap-2 rounded-lg mx-3 px-3 py-2 transition-colors duration-[120ms] ${
-                        !editMode ? 'cursor-pointer hover:bg-bg-row-hover' : ''
-                      } ${isSelected && !editMode ? 'bg-bg-active' : ''}`}
-                      onClick={() => { if (!editMode) { onSelect(device.id); onClose() } }}
-                    >
-                      <span className={`flex-1 min-w-0 text-sm font-light leading-snug ${isSelected && !editMode ? 'text-text-primary' : 'text-text-muted'}`}>
-                        {device.name}
-                      </span>
-                      <div className="flex h-5 w-5 shrink-0 items-start justify-center pt-0.5">
-                        {!editMode && isSelected && (
-                          <Check size={14} weight="bold" className="text-text-primary" />
-                        )}
-                        {editMode && (
-                          <button
-                            type="button"
-                            onClick={(e) => { e.stopPropagation(); onRemoveDevice(device.id) }}
-                            className="flex cursor-pointer items-center justify-center text-text-muted transition-colors duration-[120ms] hover:text-status-error"
-                          >
-                            <Trash size={14} weight="regular" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-        )}
-
-        {/* Empty state */}
-        {myDeviceObjects.length === 0 && search === '' && (
-          <p className="px-6 py-4 text-sm font-light text-text-muted">
-            Search to find and add devices from the database.
-          </p>
-        )}
-
-        {/* Search results */}
-        {search.length > 0 && (
-          <>
-            <p className="px-6 pt-5 pb-3 text-xs uppercase tracking-wide text-text-muted">Add to my devices</p>
-            {searchResults.length === 0 ? (
-              <p className="px-6 py-3 text-sm font-light text-text-muted">No devices found</p>
-            ) : (
-              <ul className="flex flex-col gap-1">
-                {searchResults.map((device) => (
-                  <li
-                    key={device.id}
-                    className="flex items-start justify-between gap-3 rounded-lg px-6 py-2"
-                  >
-                    <span className="text-sm font-light text-text-muted leading-snug">{device.name}</span>
-                    <button
-                      type="button"
-                      onClick={() => { onAddDevice(device.id); setSearch('') }}
-                      className="mt-0.5 flex h-6 shrink-0 cursor-pointer items-center rounded-md border border-border-subtle px-2 text-xs font-light text-text-muted transition-colors duration-[120ms] hover:border-accent hover:text-accent"
-                    >
-                      + Add
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </>
-        )}
-      </div>
+      <MidiDeviceSearchPanel
+        myDevices={myDevices}
+        onAddDevice={onAddDevice}
+        onRemoveDevice={onRemoveDevice}
+        selectedDeviceId={selectedDeviceId}
+        onSelect={(deviceId) => {
+          onSelect(deviceId)
+          onClose()
+        }}
+        autoFocus
+      />
     </div>,
-    document.body
+    document.body,
   )
 }
 

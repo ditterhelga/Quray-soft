@@ -42,6 +42,18 @@ export function deviceToolbarTitleClassName() {
   return 'inline-flex h-12 items-center text-xl font-light font-[300] leading-none text-text-primary [font-weight:300]'
 }
 
+export function deviceToolbarClassName() {
+  return 'px-8 pt-8'
+}
+
+export function deviceToolbarTitleRowClassName() {
+  return 'flex h-12 items-center justify-between'
+}
+
+export function deviceToolbarSectionClassName() {
+  return 'flex flex-col gap-4'
+}
+
 export function deviceUpdateButtonClassName() {
   return 'inline-flex h-12 cursor-pointer items-center gap-2 rounded-lg bg-accent px-6 text-lg font-normal text-text-primary transition-[filter] duration-[120ms] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100 font-light leading-none font-[300] [font-weight:300]'
 }
@@ -71,4 +83,20 @@ export function formatDeviceStagedChangesLabel(
 
 export function deviceStagedChangesListClassName() {
   return `${deviceStagedChangesClassName()} inline-flex items-center gap-x-4`
+}
+
+export function deviceModalPanelClassName() {
+  return 'relative flex w-full max-w-xl flex-col overflow-hidden rounded-lg border border-border bg-bg-active shadow-xl'
+}
+
+export function deviceModalHeaderClassName() {
+  return 'flex items-center justify-between border-b border-border px-8 py-5'
+}
+
+export function deviceModalBodyClassName() {
+  return 'flex max-h-[min(32rem,calc(100vh-6rem))] flex-col gap-8 overflow-y-auto px-8 py-8'
+}
+
+export function deviceToolbarActionsClassName() {
+  return 'flex flex-wrap items-center gap-3'
 }

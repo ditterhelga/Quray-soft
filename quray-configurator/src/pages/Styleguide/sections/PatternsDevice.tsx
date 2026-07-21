@@ -6,9 +6,10 @@ import { DeviceSectionHeader } from '@/components/device/DeviceSectionHeader'
 import { DevicePresetSlotRow } from '@/components/device/DevicePresetSlotRow'
 import { DeviceSetSlotRow } from '@/components/device/DeviceSetSlotRow'
 import { DeviceSlotActions } from '@/components/device/DeviceSlotActions'
-import { DeviceStatusBlock } from '@/components/device/DeviceStatusBlock'
 import { DeviceToolbar } from '@/components/device/DeviceToolbar'
 import { DeviceWorkingSetList } from '@/components/device/DeviceWorkingSetList'
+import { DeviceModalsProvider } from '@/context/DeviceModalsContext'
+import { EditorZonesProvider } from '@/context/EditorZonesContext'
 import { DEVICE_PRESET_SYNC, DEVICE_WORKING_SET } from '@/data/deviceWorkingSet'
 import { PRESETS } from '@/data/presets'
 import { SETS } from '@/data/sets'
@@ -36,20 +37,18 @@ function DevicePageDemo() {
   )
 
   return (
-    <div className="space-y-6">
-      <div className="overflow-hidden rounded-lg border border-border bg-bg-base">
-        <div className="hero-glow pb-8">
-          <DeviceToolbar
-            hasStagedChanges
-            arrangementChangeCount={1}
-            updateCount={2}
-            onUpdateQuray={() => setShowToast(true)}
-            onOpenSettings={() => undefined}
-          />
-          <DeviceStatusBlock
-            status={{ usedMb: 2.1, totalMb: 8, firmwareVersion: '1.22' }}
-          />
-        </div>
+    <EditorZonesProvider>
+      <DeviceModalsProvider>
+      <div className="space-y-6">
+        <div className="overflow-hidden rounded-lg border border-border bg-bg-base">
+          <div className="hero-glow pb-8">
+            <DeviceToolbar
+              hasStagedChanges
+              arrangementChangeCount={1}
+              updateCount={2}
+              onUpdateQuray={() => setShowToast(true)}
+            />
+          </div>
         <DeviceWorkingSetList
           slots={slots}
           sets={SETS}
@@ -77,7 +76,9 @@ function DevicePageDemo() {
       {showToast && (
         <Toast message="Quray updated." onDismiss={() => setShowToast(false)} />
       )}
-    </div>
+      </div>
+    </DeviceModalsProvider>
+    </EditorZonesProvider>
   )
 }
 
@@ -250,9 +251,10 @@ export function PatternsDeviceSections() {
           <ul className="list-inside list-disc space-y-1 font-mono text-xs text-text-secondary">
             <li>
               DeviceToolbar — hasStagedChanges, arrangementChangeCount, updateCount,
-              onUpdateQuray
+              onUpdateQuray (Settings + Connected devices buttons open shared modals)
             </li>
-            <li>DeviceStatusBlock — status: {'{'} usedMb, totalMb, firmwareVersion {'}'}</li>
+            <li>DeviceSettingsModal / ConnectedDevicesModal — via DeviceModalsProvider</li>
+            <li>DeviceMemoryBar — usedMb, totalMb (inside settings modal)</li>
             <li>
               DeviceWorkingSetList — slots, sets, presets, presetSync, selection + reorder
               callbacks
@@ -262,9 +264,9 @@ export function PatternsDeviceSections() {
             </li>
           </ul>
           <p>
-            Visual: same hero-glow cap as Library · "My Quray" title with staged-changes
-            label and Update Quray button · capacity bar + firmware readout · flat
-            interleaved preset/set rows with dnd-kit reorder.
+            Visual: same hero-glow cap as Library · "My Quray" title with Settings and
+            Connected devices buttons below it, staged-changes label and Sync to Quray
+            button · flat interleaved preset/set rows with dnd-kit reorder.
           </p>
         </div>
       </Section>

@@ -46,6 +46,11 @@ import {
   PresetRow,
   presetRowSecondaryActionsClassName,
 } from '@/components/library/PresetRow'
+import {
+  setNestedAddPresetButtonWrapClassName,
+  setNestedAddPresetRowClassName,
+  setRowNestedEnclosureClassName,
+} from '@/components/library/setRowLayout'
 import { libraryOutlinedButtonClassName } from '@/components/library/presetRowActions'
 import {
   presetRowCheckboxNameAlignClassName,
@@ -53,7 +58,8 @@ import {
   presetRowCheckboxVisibilityClassName,
   presetRowNameWithCheckboxRowClassName,
 } from '@/components/library/presetRowSelection'
-import { StatusChip, getSyncStatusLabel } from '@/components/ui/StatusChip'
+import { StatusChipCell } from '@/components/ui/StatusChipCell'
+import { getSyncStatusLabel } from '@/components/ui/StatusChip'
 import { SelectionCheckbox } from '@/components/ui/SelectionCheckbox'
 import { Tooltip } from '@/components/ui/Tooltip'
 import type { DeviceSyncStatus } from '@/data/deviceWorkingSet'
@@ -86,7 +92,7 @@ export function setRowExpandedInnerClassName() {
 }
 
 export function setRowExpandedGroupClassName() {
-  return 'mt-4'
+  return ''
 }
 
 export function setRowExpandedPresetsClassName() {
@@ -167,6 +173,7 @@ type SortableSetPresetRowProps = {
   memberSyncStatus: SetSyncStatus
   onPresetRowClick?: () => void
   onPresetAction?: (actionId: string, presetId: string) => void
+  onStatusChipSend?: () => void
 }
 
 function SortableSetPresetRow({
@@ -174,6 +181,7 @@ function SortableSetPresetRow({
   memberSyncStatus,
   onPresetRowClick,
   onPresetAction,
+  onStatusChipSend,
 }: SortableSetPresetRowProps) {
   const {
     attributes,
@@ -201,6 +209,7 @@ function SortableSetPresetRow({
         nested
         onRowClick={onPresetRowClick}
         onPresetAction={onPresetAction}
+        onStatusChipSend={onStatusChipSend}
         dragHandle
         dragHandleAttributes={attributes}
         dragHandleListeners={listeners}
@@ -215,6 +224,7 @@ type SetExpandedPresetsProps = {
   presetsById: Map<string, Preset>
   onPresetRowClick?: (presetId: string) => void
   onPresetAction?: (actionId: string, presetId: string) => void
+  onStatusChipSend?: (presetId: string) => void
   onReorderPresets?: (setId: string, presetIds: string[]) => void
   onAddPreset?: () => void
   readOnly?: boolean
@@ -226,6 +236,7 @@ function SetExpandedPresets({
   presetsById,
   onPresetRowClick,
   onPresetAction,
+  onStatusChipSend,
   onReorderPresets,
   onAddPreset,
   readOnly = false,
@@ -330,24 +341,28 @@ function SetExpandedPresets({
                 onPresetRowClick ? () => onPresetRowClick(preset.id) : undefined
               }
               onPresetAction={onPresetAction}
+              onStatusChipSend={
+                onStatusChipSend ? () => onStatusChipSend(preset.id) : undefined
+              }
             />
           ))}
+          <div className={setNestedAddPresetRowClassName()}>
+            <div className={setNestedAddPresetButtonWrapClassName()}>
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  onAddPreset?.()
+                }}
+                className={setRowAddPresetButtonClassName()}
+              >
+                <Plus size={16} weight="regular" aria-hidden="true" />
+                Add preset
+              </button>
+            </div>
+          </div>
         </div>
       </SortableContext>
-
-      <div className="py-4 pl-8">
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation()
-            onAddPreset?.()
-          }}
-          className={setRowAddPresetButtonClassName()}
-        >
-          <Plus size={16} weight="regular" aria-hidden="true" />
-          Add preset
-        </button>
-      </div>
 
       <DragOverlay dropAnimation={null}>
         {activePreset ? (
@@ -380,6 +395,7 @@ type SetRowProps = {
   onSetAction?: (actionId: string, setId: string) => void
   onPresetRowClick?: (presetId: string) => void
   onSetPresetAction?: (actionId: string, setId: string, presetId: string) => void
+  onSetStatusChipSend?: () => void
   onAddPresetToSet?: (setId: string) => void
   onReorderPresets?: (setId: string, presetIds: string[]) => void
   bulkSelectionEnabled?: boolean
@@ -414,6 +430,7 @@ export function SetRow({
   onSetAction,
   onPresetRowClick,
   onSetPresetAction,
+  onSetStatusChipSend,
   onAddPresetToSet,
   onReorderPresets,
   bulkSelectionEnabled = false,
@@ -570,11 +587,11 @@ export function SetRow({
           </div>
 
           <div className={PRESET_TABLE_STATUS_CELL}>
-            <Tooltip content={statusLabel} className="relative inline-flex shrink-0">
-              <span aria-label={statusLabel}>
-                <StatusChip status={chipStatus} />
-              </span>
-            </Tooltip>
+            <StatusChipCell
+              status={chipStatus}
+              label={statusLabel}
+              onAction={!readOnly ? onSetStatusChipSend : undefined}
+            />
           </div>
 
           {readOnly && deviceSlotKebab ? (
@@ -637,16 +654,21 @@ export function SetRow({
       <div className={setRowExpandedClassName(isExpanded)}>
         <div className={setRowExpandedInnerClassName()}>
           <div className={setRowExpandedGroupClassName()}>
-            <SetExpandedPresets
-              set={set}
-              presetsById={presetsById}
-              onPresetRowClick={onPresetRowClick}
-              onPresetAction={handleSetPresetAction}
-              onReorderPresets={onReorderPresets}
-              onAddPreset={() => onAddPresetToSet?.(set.id)}
-              readOnly={readOnly}
-              devicePresetSyncById={devicePresetSyncById}
-            />
+            <div className={setRowNestedEnclosureClassName()}>
+              <SetExpandedPresets
+                set={set}
+                presetsById={presetsById}
+                onPresetRowClick={onPresetRowClick}
+                onPresetAction={handleSetPresetAction}
+                onStatusChipSend={(presetId) =>
+                  onSetPresetAction?.('send-to-quray', set.id, presetId)
+                }
+                onReorderPresets={onReorderPresets}
+                onAddPreset={() => onAddPresetToSet?.(set.id)}
+                readOnly={readOnly}
+                devicePresetSyncById={devicePresetSyncById}
+              />
+            </div>
           </div>
         </div>
       </div>

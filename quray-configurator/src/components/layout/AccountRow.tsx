@@ -3,12 +3,14 @@ import { AccountMenu } from '@/components/layout/AccountMenu'
 type AccountRowProps = {
   isCollapsed: boolean
   onOpenDeviceSettings: () => void
+  onOpenConnectedDevices: () => void
   onCollapsedChange?: (collapsed: boolean) => void
 }
 
 export function AccountRow({
   isCollapsed,
   onOpenDeviceSettings,
+  onOpenConnectedDevices,
   onCollapsedChange,
 }: AccountRowProps) {
   return (
@@ -38,7 +40,12 @@ export function AccountRow({
       >
         Eduard
       </span>
-      {!isCollapsed && <AccountMenu onOpenDeviceSettings={onOpenDeviceSettings} />}
+      {!isCollapsed && (
+        <AccountMenu
+          onOpenDeviceSettings={onOpenDeviceSettings}
+          onOpenConnectedDevices={onOpenConnectedDevices}
+        />
+      )}
     </div>
   )
 }

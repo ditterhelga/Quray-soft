@@ -23,8 +23,8 @@ import {
   setRowSubtitleClassName,
   setRowUnitClassName,
 } from '@/components/library/SetRow'
-import { StatusChip, getSyncStatusLabel } from '@/components/ui/StatusChip'
-import { Tooltip } from '@/components/ui/Tooltip'
+import { StatusChipCell } from '@/components/ui/StatusChipCell'
+import { getSyncStatusLabel } from '@/components/ui/StatusChip'
 import type { DeviceSyncStatus } from '@/data/deviceWorkingSet'
 import type { Preset, Set as LibrarySet } from '@/types'
 import type { KeyboardEvent, MouseEvent } from 'react'
@@ -162,11 +162,7 @@ export function DeviceSetSlotRow({
             className={`${DEVICE_TABLE_STATUS_CELL} self-center`}
             onClick={(event: MouseEvent) => event.stopPropagation()}
           >
-            <Tooltip content={statusLabel} className="relative inline-flex shrink-0">
-              <span aria-label={statusLabel}>
-                <StatusChip status={deviceSyncStatus} />
-              </span>
-            </Tooltip>
+            <StatusChipCell status={deviceSyncStatus} label={statusLabel} />
             {!isDragOverlay && (
               <div className={DEVICE_TABLE_STATUS_ACTIONS_SLOT}>
                 <DeviceSlotActions

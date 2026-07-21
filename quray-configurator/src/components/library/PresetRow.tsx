@@ -4,7 +4,6 @@ import {
   Minus,
   Plus,
   Star,
-  UploadSimple,
 } from '@phosphor-icons/react'
 import type { DraggableAttributes } from '@dnd-kit/core'
 import type { SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities'
@@ -40,15 +39,13 @@ import {
   presetRowCheckboxVisibilityClassName,
   presetRowNameWithCheckboxRowClassName,
 } from '@/components/library/presetRowSelection'
-import {
-  StatusChip,
-  getSyncStatusLabel,
-  type StatusChipValue,
-} from '@/components/ui/StatusChip'
+import { StatusChipCell } from '@/components/ui/StatusChipCell'
+import type { StatusChipValue } from '@/components/ui/StatusChip'
 import { SelectionCheckbox } from '@/components/ui/SelectionCheckbox'
-import { Tooltip, tooltipBubbleClassName, tooltipPlacementClassName } from '@/components/ui/Tooltip'
+import { Tooltip } from '@/components/ui/Tooltip'
 import { formatRelativeTime } from '@/utils/formatRelativeTime'
 import { setSyncStatusToChipStatus } from '@/utils/setActions'
+import { setNestedPresetNameCellClassName } from '@/components/library/setRowLayout'
 import type { DeviceSyncStatus } from '@/data/deviceWorkingSet'
 import type { Preset, SetSyncStatus } from '@/types'
 
@@ -64,7 +61,7 @@ export function presetRowClassName(
     forceHover && !isRenaming ? 'bg-bg-row-hover' : ''
 
   if (nested) {
-    return `group bg-transparent py-8 pr-6 pl-4 transition-colors duration-[120ms] ${interactiveClassName} ${hoverStateClassName}`.trim()
+    return `group border border-transparent bg-transparent py-8 pr-6 pl-4 transition-colors duration-[120ms] ${interactiveClassName} ${hoverStateClassName}`.trim()
   }
 
   return `group rounded-lg border border-border bg-bg-active py-6 pr-6 pl-4 transition-colors duration-[120ms] ${interactiveClassName} ${hoverStateClassName}`.trim()
@@ -101,80 +98,6 @@ function TagNames({ tags }: { tags: string[] }) {
     <p className="mt-1 truncate text-sm font-light text-text-muted">
       {tags.join(' · ')}
     </p>
-  )
-}
-
-function StatusChipCell({
-  status,
-  presetId,
-  onPresetAction,
-}: {
-  status: StatusChipValue
-  presetId: string
-  onPresetAction?: (actionId: string, presetId: string) => void
-}) {
-  const label = getSyncStatusLabel(status)
-  const showSendAction = status === 'modified' || status === 'not-synced'
-  const [actionTooltipVisible, setActionTooltipVisible] = useState(false)
-
-  if (!showSendAction) {
-    return (
-      <Tooltip content={label} className="relative inline-flex shrink-0">
-        <span aria-label={label}>
-          <StatusChip status={status} />
-        </span>
-      </Tooltip>
-    )
-  }
-
-  function handleSendToQuray(event: MouseEvent) {
-    event.stopPropagation()
-    onPresetAction?.('send-to-quray', presetId)
-  }
-
-  function showActionTooltip() {
-    setActionTooltipVisible(true)
-  }
-
-  function hideActionTooltip() {
-    setActionTooltipVisible(false)
-  }
-
-  return (
-    <div
-      className="group/status relative inline-flex h-8 w-8 shrink-0"
-      onMouseEnter={showActionTooltip}
-      onMouseLeave={hideActionTooltip}
-    >
-      <span
-        aria-hidden="true"
-        className="absolute inset-0 flex items-center justify-center transition-opacity duration-[120ms] group-hover/status:opacity-0 group-focus-within/status:opacity-0"
-      >
-        <StatusChip status={status} />
-      </span>
-      <button
-        type="button"
-        onClick={handleSendToQuray}
-        onFocus={showActionTooltip}
-        onBlur={hideActionTooltip}
-        className={`absolute inset-0 ${presetRowActionButtonClassName()} opacity-0 transition-opacity duration-[120ms] group-hover/status:opacity-100 group-focus-within/status:opacity-100 focus:opacity-100`}
-        aria-label={`${label}. Send to Quray`}
-      >
-        <UploadSimple size={18} weight="regular" aria-hidden="true" />
-      </button>
-      {actionTooltipVisible && (
-        <div role="tooltip" className={tooltipPlacementClassName()}>
-          <div className={`${tooltipBubbleClassName()} flex flex-col gap-0.5 whitespace-normal`}>
-            <span className="block">{label}</span>
-            <span className="block text-xs font-light text-text-muted">Click to send to Quray</span>
-          </div>
-          <span
-            className="h-0 w-0 border-x-[5px] border-x-transparent border-t-[5px] border-t-bg-active"
-            aria-hidden="true"
-          />
-        </div>
-      )}
-    </div>
   )
 }
 
@@ -394,6 +317,7 @@ type PresetRowProps = {
   onRenameSave?: (name: string) => void
   onRenameCancel?: () => void
   onPresetAction?: (actionId: string, presetId: string) => void
+  onStatusChipSend?: () => void
   onRowClick?: () => void
   bulkSelectionEnabled?: boolean
   bulkActive?: boolean
@@ -432,6 +356,7 @@ export function PresetRow({
   onRenameSave,
   onRenameCancel,
   onPresetAction,
+  onStatusChipSend,
   onRowClick,
   bulkSelectionEnabled = false,
   bulkActive = false,
@@ -542,7 +467,7 @@ export function PresetRow({
       aria-label={isRenaming || isDragOverlay || readOnly ? undefined : rowAriaLabel}
     >
       <div className={gridClassName}>
-        <div className={variant === 'explore' ? 'min-w-0 pl-4' : nested ? 'min-w-0 pl-8' : 'min-w-0'}>
+        <div className={variant === 'explore' ? 'min-w-0 pl-4' : nested ? setNestedPresetNameCellClassName() : 'min-w-0'}>
           <PresetNameColumn
             preset={preset}
             forceHover={forceHover}
@@ -584,8 +509,7 @@ export function PresetRow({
           <div className={PRESET_TABLE_STATUS_CELL}>
             <StatusChipCell
               status={statusChipValue}
-              presetId={preset.id}
-              onPresetAction={onPresetAction}
+              onAction={onStatusChipSend}
             />
           </div>
         )}

@@ -1,5 +1,7 @@
 import { CaretRight, MusicNote, SquaresFour } from '@phosphor-icons/react'
 import { AccountRow } from '@/components/layout/AccountRow'
+import { DeviceModalsProvider, useDeviceModals } from '@/context/DeviceModalsContext'
+import { EditorZonesProvider } from '@/context/EditorZonesContext'
 import {
   Code,
   DemoCaption,
@@ -56,6 +58,18 @@ function GuestAccountRow() {
         </button>
       </div>
     </div>
+  )
+}
+
+function AccountRowDemo() {
+  const { openDeviceSettings, openConnectedDevices } = useDeviceModals()
+
+  return (
+    <AccountRow
+      isCollapsed={false}
+      onOpenDeviceSettings={openDeviceSettings}
+      onOpenConnectedDevices={openConnectedDevices}
+    />
   )
 }
 
@@ -127,14 +141,15 @@ export function PatternsSidebarSections() {
           <div>
             <DemoCaption>Logged in</DemoCaption>
             <div className="w-[264px] overflow-visible rounded-lg border border-border-panel bg-bg-sidebar">
-              <AccountRow
-                isCollapsed={false}
-                onOpenDeviceSettings={() => undefined}
-              />
+              <EditorZonesProvider>
+                <DeviceModalsProvider>
+                  <AccountRowDemo />
+                </DeviceModalsProvider>
+              </EditorZonesProvider>
             </div>
             <p className="mt-4 max-w-xs text-sm font-light text-text-muted">
-              Click the kebab to open the account menu (opens upward). Device settings
-              opens the shared modal.
+              Click the kebab to open the account menu (opens upward). Device settings and
+              Connected devices open the shared centered modals.
             </p>
           </div>
 
