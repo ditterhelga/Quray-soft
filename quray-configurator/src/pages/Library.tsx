@@ -76,6 +76,7 @@ export function Library({ mode = 'full' }: LibraryProps) {
     freshSets, setFreshSets,
     fullSets, setFullSets,
     favourites, setFavourites,
+    removeRecentPreset,
   } = usePresetsContext()
   const presets = mode === 'fresh' ? freshPresets : fullPresets
   const deviceFilterOptions = useMemo<FilterOption[]>(() => {
@@ -317,6 +318,7 @@ export function Library({ mode = 'full' }: LibraryProps) {
 
   function handleDelete(presetId: string) {
     setPresets((current) => current.filter((preset) => preset.id !== presetId))
+    removeRecentPreset(presetId)
 
     setSets((current) =>
       current.map((set) => ({

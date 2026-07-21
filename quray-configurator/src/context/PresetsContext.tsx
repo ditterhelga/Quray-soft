@@ -25,6 +25,7 @@ type PresetsContextValue = {
   setFavourites: Dispatch<SetStateAction<Record<string, boolean>>>
   recentPresetIds: string[]
   addRecentPreset: (id: string) => void
+  removeRecentPreset: (id: string) => void
 }
 
 const PresetsContext = createContext<PresetsContextValue | null>(null)
@@ -48,6 +49,10 @@ export function PresetsProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
+  const removeRecentPreset = useCallback((id: string) => {
+    setRecentPresetIds((current) => current.filter((existingId) => existingId !== id))
+  }, [])
+
   return (
     <PresetsContext.Provider
       value={{
@@ -58,6 +63,7 @@ export function PresetsProvider({ children }: { children: ReactNode }) {
         favourites, setFavourites,
         recentPresetIds,
         addRecentPreset,
+        removeRecentPreset,
       }}
     >
       {children}

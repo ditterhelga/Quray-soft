@@ -1044,6 +1044,9 @@ export function Sidebar({
                               type="button"
                               className="block w-full min-w-0 cursor-pointer truncate rounded-lg px-3 py-1.5 text-left text-sm font-light text-text-primary opacity-70 transition duration-[120ms] ease-in-out hover:bg-bg-active hover:opacity-100"
                               title={preset.name}
+                              onClick={() => {
+                                navigate(`/editor/${id}`, { state: { presetName: preset.name } })
+                              }}
                             >
                               {preset.name}
                             </button>
