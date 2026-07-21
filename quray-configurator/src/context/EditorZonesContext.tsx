@@ -20,7 +20,12 @@ import {
 import { findMidiParameter } from '@/components/editor/midiDevices'
 import { ZONE_PALETTE } from '@/constants/zonePalette'
 import type { EditorZone, GesturePosition } from '@/types'
-import { duplicateZoneRecord } from '@/utils/zoneActions'
+import { duplicateZoneRecord, resolvePastePosition } from '@/utils/zoneActions'
+import {
+  getZoneClipboard,
+  hasZoneClipboard,
+  setZoneClipboard,
+} from '@/utils/zoneClipboard'
 import { buildScaleNotes, distributeNotes } from '@/utils/scales'
 import { useUndoHistory } from '@/utils/undoHistory'
 
@@ -33,10 +38,13 @@ function shufflePalette(arr: string[]): string[] {
   return a
 }
 
+type ZoneContextMenuMode = 'full' | 'pasteOnly'
+
 type ZoneContextMenuState = {
-  zoneId: string
+  zoneId?: string
   x: number
   y: number
+  mode: ZoneContextMenuMode
 } | null
 
 type ToastState = {
@@ -56,8 +64,12 @@ type EditorZonesContextValue = {
   deleteMapping: (zoneId: string, mappingId: string) => void
   duplicateZone: (id: string) => void
   deleteZone: (id: string) => void
+  copyZone: (id: string) => void
+  pasteZone: () => void
+  canPasteZone: boolean
   zoneContextMenu: ZoneContextMenuState
-  openZoneContextMenu: (zoneId: string, x: number, y: number) => void
+  openZoneContextMenu: (zoneId: string, x: number, y: number, mode?: ZoneContextMenuMode) => void
+  openCanvasContextMenu: (x: number, y: number) => void
   closeZoneContextMenu: () => void
   toast: ToastState
   setToast: Dispatch<SetStateAction<ToastState>>
@@ -169,6 +181,7 @@ export function EditorZonesProvider({
   const [zones, setZones] = useState<EditorZone[]>(initialZones)
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null)
   const [zoneContextMenu, setZoneContextMenu] = useState<ZoneContextMenuState>(null)
+  const [canPasteZone, setCanPasteZone] = useState(() => hasZoneClipboard())
   const [toast, setToast] = useState<ToastState>(null)
   const [presetScale, setPresetScale] = useState('Chromatic')
   const [presetRoot, setPresetRoot] = useState('C')
@@ -420,8 +433,53 @@ export function EditorZonesProvider({
     })
   }, [commitZones, undo])
 
-  const openZoneContextMenu = useCallback((zoneId: string, x: number, y: number) => {
-    setZoneContextMenu({ zoneId, x, y })
+  const copyZone = useCallback((id: string) => {
+    const source = zonesRef.current.find((zone) => zone.id === id)
+    if (!source) {
+      return
+    }
+
+    setZoneClipboard(source)
+    setCanPasteZone(true)
+  }, [])
+
+  const pasteZone = useCallback(() => {
+    const snapshot = getZoneClipboard()
+    if (!snapshot) {
+      return
+    }
+
+    const before = zonesRef.current
+    const newId = `zone-${Date.now()}`
+    const position = resolvePastePosition(snapshot.position, before)
+    const mappings = cloneMappings(snapshot.mappings).map((mapping) => ({
+      ...mapping,
+      id: createMappingId(),
+    }))
+
+    const pastedZone: EditorZone = {
+      ...snapshot,
+      id: newId,
+      position,
+      mappings,
+    }
+
+    const after = [...before, pastedZone]
+    commitZones(before, after, 'Paste zone')
+    setSelectedZoneId(newId)
+  }, [commitZones])
+
+  const openZoneContextMenu = useCallback((
+    zoneId: string,
+    x: number,
+    y: number,
+    mode: ZoneContextMenuMode = 'full',
+  ) => {
+    setZoneContextMenu({ zoneId, x, y, mode })
+  }, [])
+
+  const openCanvasContextMenu = useCallback((x: number, y: number) => {
+    setZoneContextMenu({ x, y, mode: 'pasteOnly' })
   }, [])
 
   const closeZoneContextMenu = useCallback(() => {
@@ -515,8 +573,12 @@ export function EditorZonesProvider({
         deleteMapping,
         duplicateZone,
         deleteZone,
+        copyZone,
+        pasteZone,
+        canPasteZone,
         zoneContextMenu,
         openZoneContextMenu,
+        openCanvasContextMenu,
         closeZoneContextMenu,
         toast,
         setToast,

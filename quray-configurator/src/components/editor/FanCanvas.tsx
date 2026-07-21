@@ -45,6 +45,7 @@ export interface FanCanvasProps {
   onZoneCreate: (position: GesturePosition) => void
   onZoneUpdate: (id: string, position: GesturePosition) => void
   onZoneContextMenu?: (zoneId: string, clientX: number, clientY: number) => void
+  onCanvasContextMenu?: (clientX: number, clientY: number) => void
 }
 
 // ---------------------------------------------------------------------------
@@ -545,6 +546,7 @@ export function FanCanvas({
   onZoneCreate,
   onZoneUpdate,
   onZoneContextMenu,
+  onCanvasContextMenu,
 }: FanCanvasProps) {
   const { presetScale, presetRoot, presetOctave } = useEditorZones()
   const containerRef = useRef<HTMLDivElement>(null)
@@ -878,8 +880,6 @@ export function FanCanvas({
   }, [])
 
   const onContextMenu = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (!onZoneContextMenu) return
-
     e.preventDefault()
 
     const canvas = canvasRef.current
@@ -891,12 +891,18 @@ export function FanCanvas({
     const L = canvasToLogical(px, py, S)
 
     const idx = hitTestZonesAtPoint(L.x, L.y, zonesRef.current, { includeLocked: true })
-    if (idx === -1) return
+
+    if (idx === -1) {
+      onCanvasContextMenu?.(e.clientX, e.clientY)
+      return
+    }
+
+    if (!onZoneContextMenu) return
 
     const zone = zonesRef.current[idx]
     onZoneSelect(zone.id)
     onZoneContextMenu(zone.id, e.clientX, e.clientY)
-  }, [onZoneContextMenu, onZoneSelect])
+  }, [onZoneContextMenu, onCanvasContextMenu, onZoneSelect])
 
   // ---------------------------------------------------------------------------
   // Render

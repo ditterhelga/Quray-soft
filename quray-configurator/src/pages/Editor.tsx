@@ -51,6 +51,10 @@ export function Editor() {
     selectedZoneId,
     setSelectedZoneId,
     openZoneContextMenu,
+    openCanvasContextMenu,
+    copyZone,
+    pasteZone,
+    canPasteZone,
     toast,
     dismissToast,
     setToast,
@@ -100,6 +104,31 @@ export function Editor() {
     document.addEventListener('mousedown', handleMouseDown)
     return () => document.removeEventListener('mousedown', handleMouseDown)
   }, [drawMode])
+
+  useEffect(() => {
+    const container = canvasContainerRef.current
+    if (!container) return
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (!container?.contains(document.activeElement)) return
+      if (!(event.metaKey || event.ctrlKey)) return
+
+      const key = event.key.toLowerCase()
+      if (key === 'c' && selectedZoneId) {
+        event.preventDefault()
+        copyZone(selectedZoneId)
+        return
+      }
+
+      if (key === 'v' && selectedZoneId && canPasteZone) {
+        event.preventDefault()
+        pasteZone()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [selectedZoneId, copyZone, pasteZone, canPasteZone])
 
   const handleZoneSelect = useCallback((id: string | null) => {
     setSelectedZoneId(id)
@@ -242,7 +271,12 @@ export function Editor() {
           </header>
 
           <div className="relative min-h-0 flex-1">
-            <div ref={canvasContainerRef} className="absolute inset-4 overflow-hidden rounded-2xl border border-border-panel bg-bg-base">
+            <div
+              ref={canvasContainerRef}
+              tabIndex={0}
+              onMouseDown={() => canvasContainerRef.current?.focus()}
+              className="absolute inset-4 overflow-hidden rounded-2xl border border-border-panel bg-bg-base outline-none"
+            >
               {/* Scale label + snap toggle */}
               <div className="pointer-events-none absolute left-5 right-4 top-4 z-10 flex items-center">
                 <div className="pointer-events-auto flex items-center">
@@ -310,6 +344,7 @@ export function Editor() {
                 onZoneCreate={handleZoneCreate}
                 onZoneUpdate={handleZoneUpdate}
                 onZoneContextMenu={openZoneContextMenu}
+                onCanvasContextMenu={openCanvasContextMenu}
               />
               {toast && (
                 <Toast

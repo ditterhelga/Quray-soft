@@ -79,8 +79,12 @@ function ZoneContextMenuDemo() {
         x={menu?.x ?? 0}
         y={menu?.y ?? 0}
         menuId={menuId}
+        mode="full"
+        canPaste={false}
         isLocked={locked}
         isActive={active}
+        onCopyZone={() => undefined}
+        onPasteZone={() => undefined}
         onDuplicate={() => undefined}
         onDelete={() => undefined}
         onToggleLocked={() => setLocked((value) => !value)}
