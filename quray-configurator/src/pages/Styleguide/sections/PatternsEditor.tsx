@@ -316,6 +316,7 @@ export function PatternsEditorSections() {
               <li>zones: EditorZone[]</li>
               <li>selectedZoneId: string | null</li>
               <li>drawMode: boolean</li>
+              <li>snapToGrid?: boolean</li>
               <li>onZoneSelect(id: string | null): void</li>
               <li>onZoneCreate(position: GesturePosition): void</li>
               <li>onZoneUpdate(id: string, position: GesturePosition): void</li>

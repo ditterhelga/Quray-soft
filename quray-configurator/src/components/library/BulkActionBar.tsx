@@ -1,4 +1,4 @@
-import { DownloadSimple, UploadSimple } from '@phosphor-icons/react'
+import { DownloadSimple, FolderPlus, UploadSimple } from '@phosphor-icons/react'
 import { libraryOutlinedButtonClassName } from '@/components/library/presetRowActions'
 
 type BulkActionBarProps = {
@@ -6,6 +6,7 @@ type BulkActionBarProps = {
   totalCount: number
   onSelectAll: () => void
   onClear: () => void
+  onAddToSet?: () => void
   onSendToQuray: () => void
   onExport: () => void
 }
@@ -47,6 +48,7 @@ export function BulkActionBar({
   totalCount,
   onSelectAll,
   onClear,
+  onAddToSet,
   onSendToQuray,
   onExport,
 }: BulkActionBarProps) {
@@ -72,6 +74,12 @@ export function BulkActionBar({
           <DownloadSimple size={16} weight="regular" aria-hidden="true" />
           Export
         </button>
+        {onAddToSet && (
+          <button type="button" onClick={onAddToSet} className={bulkActionBarSecondaryButtonClassName()}>
+            <FolderPlus size={16} weight="regular" aria-hidden="true" />
+            Add to set
+          </button>
+        )}
         <button
           type="button"
           onClick={onSendToQuray}

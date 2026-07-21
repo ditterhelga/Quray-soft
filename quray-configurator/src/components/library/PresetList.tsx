@@ -60,6 +60,7 @@ type PresetListSharedProps = {
   onClearSelection: () => void
   onBulkSendToQuray: () => void
   onBulkExport: () => void
+  onBulkAddToSet?: () => void
   panelOpen?: boolean
 } & SetListProps
 
@@ -83,6 +84,7 @@ export function PresetListStickyHeader({
   onClearSelection,
   onBulkSendToQuray,
   onBulkExport,
+  onBulkAddToSet,
   panelOpen = false,
   view,
   onViewChange,
@@ -170,6 +172,7 @@ export function PresetListStickyHeader({
               totalCount={listCount}
               onSelectAll={onSelectAll}
               onClear={onClearSelection}
+              onAddToSet={onBulkAddToSet}
               onSendToQuray={onBulkSendToQuray}
               onExport={onBulkExport}
             />

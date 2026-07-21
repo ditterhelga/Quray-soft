@@ -1,4 +1,11 @@
-import { ArrowSquareOut, DotsSixVertical, Minus, Plus, Star } from '@phosphor-icons/react'
+import {
+  ArrowSquareOut,
+  DotsSixVertical,
+  Minus,
+  Plus,
+  Star,
+  UploadSimple,
+} from '@phosphor-icons/react'
 import type { DraggableAttributes } from '@dnd-kit/core'
 import type { SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities'
 import {
@@ -39,7 +46,7 @@ import {
   type StatusChipValue,
 } from '@/components/ui/StatusChip'
 import { SelectionCheckbox } from '@/components/ui/SelectionCheckbox'
-import { Tooltip } from '@/components/ui/Tooltip'
+import { Tooltip, tooltipBubbleClassName, tooltipPlacementClassName } from '@/components/ui/Tooltip'
 import { formatRelativeTime } from '@/utils/formatRelativeTime'
 import { setSyncStatusToChipStatus } from '@/utils/setActions'
 import type { DeviceSyncStatus } from '@/data/deviceWorkingSet'
@@ -97,15 +104,77 @@ function TagNames({ tags }: { tags: string[] }) {
   )
 }
 
-function StatusChipCell({ status }: { status: StatusChipValue }) {
+function StatusChipCell({
+  status,
+  presetId,
+  onPresetAction,
+}: {
+  status: StatusChipValue
+  presetId: string
+  onPresetAction?: (actionId: string, presetId: string) => void
+}) {
   const label = getSyncStatusLabel(status)
+  const showSendAction = status === 'modified' || status === 'not-synced'
+  const [actionTooltipVisible, setActionTooltipVisible] = useState(false)
+
+  if (!showSendAction) {
+    return (
+      <Tooltip content={label} className="relative inline-flex shrink-0">
+        <span aria-label={label}>
+          <StatusChip status={status} />
+        </span>
+      </Tooltip>
+    )
+  }
+
+  function handleSendToQuray(event: MouseEvent) {
+    event.stopPropagation()
+    onPresetAction?.('send-to-quray', presetId)
+  }
+
+  function showActionTooltip() {
+    setActionTooltipVisible(true)
+  }
+
+  function hideActionTooltip() {
+    setActionTooltipVisible(false)
+  }
 
   return (
-    <Tooltip content={label} className="relative inline-flex shrink-0">
-      <span aria-label={label}>
+    <div
+      className="group/status relative inline-flex h-8 w-8 shrink-0"
+      onMouseEnter={showActionTooltip}
+      onMouseLeave={hideActionTooltip}
+    >
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 flex items-center justify-center transition-opacity duration-[120ms] group-hover/status:opacity-0 group-focus-within/status:opacity-0"
+      >
         <StatusChip status={status} />
       </span>
-    </Tooltip>
+      <button
+        type="button"
+        onClick={handleSendToQuray}
+        onFocus={showActionTooltip}
+        onBlur={hideActionTooltip}
+        className={`absolute inset-0 ${presetRowActionButtonClassName()} opacity-0 transition-opacity duration-[120ms] group-hover/status:opacity-100 group-focus-within/status:opacity-100 focus:opacity-100`}
+        aria-label={`${label}. Send to Quray`}
+      >
+        <UploadSimple size={18} weight="regular" aria-hidden="true" />
+      </button>
+      {actionTooltipVisible && (
+        <div role="tooltip" className={tooltipPlacementClassName()}>
+          <div className={`${tooltipBubbleClassName()} flex flex-col gap-0.5 whitespace-normal`}>
+            <span className="block">{label}</span>
+            <span className="block text-xs font-light text-text-muted">Click to send to Quray</span>
+          </div>
+          <span
+            className="h-0 w-0 border-x-[5px] border-x-transparent border-t-[5px] border-t-bg-active"
+            aria-hidden="true"
+          />
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -513,7 +582,11 @@ export function PresetRow({
 
         {!panelOpen && variant === 'library' && (
           <div className={PRESET_TABLE_STATUS_CELL}>
-            <StatusChipCell status={statusChipValue} />
+            <StatusChipCell
+              status={statusChipValue}
+              presetId={preset.id}
+              onPresetAction={onPresetAction}
+            />
           </div>
         )}
 

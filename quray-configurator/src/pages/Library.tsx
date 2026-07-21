@@ -27,7 +27,7 @@ import {
   duplicateNameToastMessage,
   resolvePresetName,
 } from '@/utils/presetNames'
-import { duplicateSet, createEmptySet } from '@/utils/setActions'
+import { duplicateSet, createEmptySet, createSetId } from '@/utils/setActions'
 import {
   appendSetMembers,
   createSetMember,
@@ -60,7 +60,7 @@ type ToastState = {
 }
 
 type SetPickerState =
-  | { mode: 'add-to-set'; presetId: string }
+  | { mode: 'add-to-set'; presetIds: string[] }
   | { mode: 'move-to-set'; presetId: string; sourceSetId: string }
   | null
 
@@ -412,7 +412,7 @@ export function Library({ mode = 'full' }: LibraryProps) {
     }
 
     if (actionId === 'add-to-set') {
-      setSetPicker({ mode: 'add-to-set', presetId })
+      setSetPicker({ mode: 'add-to-set', presetIds: [presetId] })
       return
     }
 
@@ -623,18 +623,18 @@ export function Library({ mode = 'full' }: LibraryProps) {
       return
     }
 
-    const preset = presets.find((entry) => entry.id === setPicker.presetId)
     const targetSet = sets.find((entry) => entry.id === targetSetId)
 
-    if (!preset || !targetSet) {
+    if (!targetSet) {
       return
     }
 
     if (setPicker.mode === 'add-to-set') {
-      if (setHasPreset(targetSet, setPicker.presetId)) {
-        setToast({
-          message: `${preset.name} is already in ${targetSet.name}`,
-        })
+      const presetIdsToAdd = setPicker.presetIds.filter(
+        (presetId) => !setHasPreset(targetSet, presetId),
+      )
+
+      if (presetIdsToAdd.length === 0) {
         return
       }
 
@@ -643,12 +643,26 @@ export function Library({ mode = 'full' }: LibraryProps) {
           entry.id === targetSetId
             ? {
                 ...entry,
-                members: appendSetMembers(entry.members, [setPicker.presetId]),
+                members: appendSetMembers(entry.members, presetIdsToAdd),
                 lastUpdated: new Date(),
               }
             : entry,
         ),
       )
+
+      setToast({
+        message:
+          presetIdsToAdd.length === 1
+            ? `${presets.find((entry) => entry.id === presetIdsToAdd[0])?.name ?? 'Preset'} added to ${targetSet.name}.`
+            : `${presetIdsToAdd.length} presets added to ${targetSet.name}.`,
+      })
+      setSelectedIds(new Set())
+      return
+    }
+
+    const preset = presets.find((entry) => entry.id === setPicker.presetId)
+
+    if (!preset) {
       return
     }
 
@@ -684,8 +698,52 @@ export function Library({ mode = 'full' }: LibraryProps) {
     setToast({ message: `Moved ${preset.name} to ${targetSet.name}` })
   }
 
-  function handleSetPickerCreateNew() {
+  function handleSetPickerCreateNew(name: string) {
     if (!setPicker) {
+      return
+    }
+
+    const trimmedName = name.trim()
+
+    if (!trimmedName) {
+      return
+    }
+
+    const newSet = {
+      id: createSetId(),
+      name: trimmedName,
+      members: [],
+      lastUpdated: new Date(),
+    }
+
+    if (setPicker.mode === 'add-to-set') {
+      const presetIdsToAdd = setPicker.presetIds.filter((presetId) =>
+        presets.some((entry) => entry.id === presetId),
+      )
+
+      if (presetIdsToAdd.length === 0) {
+        return
+      }
+
+      setSets((current) =>
+        [newSet, ...current].map((entry) =>
+          entry.id === newSet.id
+            ? {
+                ...entry,
+                members: appendSetMembers(entry.members, presetIdsToAdd),
+                lastUpdated: new Date(),
+              }
+            : entry,
+        ),
+      )
+
+      setToast({
+        message:
+          presetIdsToAdd.length === 1
+            ? `${presets.find((entry) => entry.id === presetIdsToAdd[0])?.name ?? 'Preset'} added to ${newSet.name}.`
+            : `${presetIdsToAdd.length} presets added to ${newSet.name}.`,
+      })
+      setSelectedIds(new Set())
       return
     }
 
@@ -696,28 +754,12 @@ export function Library({ mode = 'full' }: LibraryProps) {
       return
     }
 
-    const existingNames = new Set(sets.map((set) => set.name))
-    const newSet = createEmptySet(existingNames)
-
-    const sourceSet =
-      setPicker.mode === 'move-to-set'
-        ? sets.find((entry) => entry.id === setPicker.sourceSetId)
-        : undefined
+    const sourceSet = sets.find((entry) => entry.id === setPicker.sourceSetId)
     const movedMember = sourceSet ? getSetMember(sourceSet, presetId) : undefined
     const newMember = movedMember ?? createSetMember(presetId)
 
-    setSets((current) => {
-      const withNewSet = [newSet, ...current]
-
-      if (setPicker.mode === 'add-to-set') {
-        return withNewSet.map((entry) =>
-          entry.id === newSet.id
-            ? { ...entry, members: [newMember], lastUpdated: new Date() }
-            : entry,
-        )
-      }
-
-      return withNewSet.map((entry) => {
+    setSets((current) =>
+      [newSet, ...current].map((entry) => {
         if (entry.id === newSet.id) {
           return { ...entry, members: [newMember], lastUpdated: new Date() }
         }
@@ -731,12 +773,10 @@ export function Library({ mode = 'full' }: LibraryProps) {
         }
 
         return entry
-      })
-    })
+      }),
+    )
 
-    if (setPicker.mode === 'move-to-set') {
-      setToast({ message: `Moved ${preset.name} to ${newSet.name}` })
-    }
+    setToast({ message: `Moved ${preset.name} to ${newSet.name}` })
   }
 
   function handleOpenAddPresetPicker(setId: string) {
@@ -810,7 +850,7 @@ export function Library({ mode = 'full' }: LibraryProps) {
     }
 
     if (actionId === 'add-to-set') {
-      setSetPicker({ mode: 'add-to-set', presetId })
+      setSetPicker({ mode: 'add-to-set', presetIds: [presetId] })
       return
     }
 
@@ -933,6 +973,14 @@ export function Library({ mode = 'full' }: LibraryProps) {
     setToast({ message: 'Export is coming soon.' })
   }
 
+  function handleBulkAddToSet() {
+    if (isSetsView || selectedIds.size === 0) {
+      return
+    }
+
+    setSetPicker({ mode: 'add-to-set', presetIds: [...selectedIds] })
+  }
+
   const listProps = {
     presets: visiblePresets,
     variant: rowVariant as 'library' | 'explore',
@@ -952,6 +1000,7 @@ export function Library({ mode = 'full' }: LibraryProps) {
     onClearSelection: handleClearSelection,
     onBulkSendToQuray: handleBulkSendToQuray,
     onBulkExport: handleBulkExport,
+    onBulkAddToSet: handleBulkAddToSet,
     sets: visibleSets,
     allPresets: presets,
     expandedSetIds,
@@ -1080,6 +1129,9 @@ export function Library({ mode = 'full' }: LibraryProps) {
         sets={sets}
         excludeSetId={
           setPicker?.mode === 'move-to-set' ? setPicker.sourceSetId : undefined
+        }
+        createConfirmLabel={
+          setPicker?.mode === 'move-to-set' ? 'Create and move' : 'Create and add'
         }
         onClose={() => setSetPicker(null)}
         onSelectSet={handleSetPickerSelect}

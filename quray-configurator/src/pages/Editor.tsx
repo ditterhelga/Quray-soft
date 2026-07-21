@@ -10,6 +10,7 @@ import { FanCanvas } from '@/components/editor/FanCanvas'
 import { ZoneSettings } from '@/components/editor/ZoneSettings'
 import { createDefaultMapping } from '@/components/editor/zoneMappings'
 import { Toast } from '@/components/ui/Toast'
+import { ToggleSwitch } from '@/components/ui/ToggleSwitch'
 import { ZONE_PALETTE } from '@/constants/zonePalette'
 import { findEditorPreset } from '@/data/editorPresets'
 import { useEditorZones } from '@/context/EditorZonesContext'
@@ -64,6 +65,7 @@ export function Editor() {
     setPresetName,
   } = useEditorZones()
   const [drawMode, setDrawMode] = useState(false)
+  const [snapToGrid, setSnapToGrid] = useState(false)
 
   const zoneIdCounter = useId()
   const canvasContainerRef = useRef<HTMLDivElement>(null)
@@ -241,11 +243,32 @@ export function Editor() {
 
           <div className="relative min-h-0 flex-1">
             <div ref={canvasContainerRef} className="absolute inset-4 overflow-hidden rounded-2xl border border-border-panel bg-bg-base">
-              {/* Scale label */}
+              {/* Scale label + snap toggle */}
               <div className="pointer-events-none absolute left-5 right-4 top-4 z-10 flex items-center">
-                <span className="text-sm font-light text-text-secondary opacity-70">
-                  {presetScale} · {presetRoot}{presetOctave}
-                </span>
+                <div className="pointer-events-auto flex items-center">
+                  <span className="text-sm font-light">
+                    <span className="text-text-muted">Scale:</span>
+                    {' '}
+                    <span className="text-text-secondary opacity-70">
+                      {presetScale} · {presetRoot}{presetOctave}
+                    </span>
+                  </span>
+                  <div
+                    className="mx-3 h-6 w-px shrink-0 bg-border"
+                    role="separator"
+                    aria-hidden="true"
+                  />
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-light text-text-secondary opacity-70">
+                      Snap to grid
+                    </span>
+                    <ToggleSwitch
+                      id="editor-snap-to-grid"
+                      checked={snapToGrid}
+                      onChange={setSnapToGrid}
+                    />
+                  </div>
+                </div>
               </div>
 
               <div className="pointer-events-none absolute right-4 top-4 z-10 flex items-center">
@@ -282,6 +305,7 @@ export function Editor() {
                 zones={zones}
                 selectedZoneId={selectedZoneId}
                 drawMode={effectiveDrawMode}
+                snapToGrid={snapToGrid}
                 onZoneSelect={handleZoneSelect}
                 onZoneCreate={handleZoneCreate}
                 onZoneUpdate={handleZoneUpdate}

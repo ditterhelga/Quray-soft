@@ -8,6 +8,8 @@ type CommandPaletteModalProps = {
   searchQuery: string
   onSearchQueryChange: (query: string) => void
   searchPlaceholder?: string
+  showSearch?: boolean
+  onEscapeKey?: () => boolean
   footer?: ReactNode
   children: ReactNode
 }
@@ -45,6 +47,8 @@ export function CommandPaletteModal({
   searchQuery,
   onSearchQueryChange,
   searchPlaceholder = 'Search…',
+  showSearch = true,
+  onEscapeKey,
   footer,
   children,
 }: CommandPaletteModalProps) {
@@ -57,6 +61,10 @@ export function CommandPaletteModal({
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
+        if (onEscapeKey?.()) {
+          return
+        }
+
         onClose()
       }
     }
@@ -66,7 +74,7 @@ export function CommandPaletteModal({
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [open, onClose])
+  }, [open, onClose, onEscapeKey])
 
   if (!open) {
     return null
@@ -90,15 +98,17 @@ export function CommandPaletteModal({
         <h2 id={titleId} className="sr-only">
           {title}
         </h2>
-        <div className={commandPaletteModalSearchClassName()}>
-          <SearchField
-            value={searchQuery}
-            onValueChange={onSearchQueryChange}
-            placeholder={searchPlaceholder}
-            aria-label={searchPlaceholder}
-            autoFocus
-          />
-        </div>
+        {showSearch && (
+          <div className={commandPaletteModalSearchClassName()}>
+            <SearchField
+              value={searchQuery}
+              onValueChange={onSearchQueryChange}
+              placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder}
+              autoFocus
+            />
+          </div>
+        )}
         <div className={commandPaletteModalListClassName()}>{children}</div>
         {footer && <div className={commandPaletteModalFooterClassName()}>{footer}</div>}
       </div>

@@ -39,6 +39,8 @@ export interface FanCanvasProps {
   selectedZoneId: string | null
   /** When true, mousedown-drag draws a new zone instead of selecting. */
   drawMode: boolean
+  /** When true, zone drag/resize/create snap to polar grid divisions. */
+  snapToGrid?: boolean
   onZoneSelect: (id: string | null) => void
   onZoneCreate: (position: GesturePosition) => void
   onZoneUpdate: (id: string, position: GesturePosition) => void
@@ -52,11 +54,52 @@ export interface FanCanvasProps {
 /** Grid subdivisions (0…N vertical spokes + horizontal arcs). */
 const GRID_DIVISIONS = 7
 
+/** Angular and radial grid step in logical space — shared by grid rendering and snap. */
+const GRID_STEP = 1 / GRID_DIVISIONS
+
 /** Tolerance (in logical units) for edge hit detection. */
 const EDGE_TOLERANCE = 0.025
 
 /** Minimum zone size in logical units (prevents zero-area zones). */
 const MIN_ZONE_SIZE = 0.01
+
+function snapLogicalCoord(value: number): number {
+  return Math.round(value / GRID_STEP) * GRID_STEP
+}
+
+function snapGestureBounds(
+  xMin: number,
+  yMin: number,
+  xMax: number,
+  yMax: number,
+): [number, number, number, number] {
+  let left = snapLogicalCoord(Math.min(xMin, xMax))
+  let right = snapLogicalCoord(Math.max(xMin, xMax))
+  let bottom = snapLogicalCoord(Math.min(yMin, yMax))
+  let top = snapLogicalCoord(Math.max(yMin, yMax))
+
+  if (right - left < MIN_ZONE_SIZE) {
+    right = Math.min(1, left + MIN_ZONE_SIZE)
+  }
+  if (top - bottom < MIN_ZONE_SIZE) {
+    top = Math.min(1, bottom + MIN_ZONE_SIZE)
+  }
+
+  return [left, bottom, right, top]
+}
+
+function snapGesturePosition(position: GesturePosition): GesturePosition {
+  const [active, xMin, yMin, xMax, yMax] = position
+  const [left, bottom, right, top] = snapGestureBounds(xMin, yMin, xMax, yMax)
+  return [active, left, bottom, right, top]
+}
+
+function maybeSnapGesturePosition(
+  position: GesturePosition,
+  snapToGrid: boolean,
+): GesturePosition {
+  return snapToGrid ? snapGesturePosition(position) : position
+}
 
 /** Sector geometry for the editor canvas (uses shared sectorForCanvas centering). */
 function editorSectorGeometry(w: number, h: number): SectorGeometry {
@@ -434,13 +477,18 @@ function drawCreatePreview(
   startPy: number,
   curPx: number,
   curPy: number,
+  snapToGrid: boolean,
 ) {
-  const L1   = canvasToLogical(startPx, startPy, S)
-  const L2   = canvasToLogical(curPx,   curPy,   S)
-  const xMin = clamp(Math.min(L1.x, L2.x), 0, 1)
-  const xMax = clamp(Math.max(L1.x, L2.x), 0, 1)
-  const yMin = clamp(Math.min(L1.y, L2.y), 0, 1)
-  const yMax = clamp(Math.max(L1.y, L2.y), 0, 1)
+  const L1 = canvasToLogical(startPx, startPy, S)
+  const L2 = canvasToLogical(curPx, curPy, S)
+  let xMin = clamp(Math.min(L1.x, L2.x), 0, 1)
+  let xMax = clamp(Math.max(L1.x, L2.x), 0, 1)
+  let yMin = clamp(Math.min(L1.y, L2.y), 0, 1)
+  let yMax = clamp(Math.max(L1.y, L2.y), 0, 1)
+
+  if (snapToGrid) {
+    ;[xMin, yMin, xMax, yMax] = snapGestureBounds(xMin, yMin, xMax, yMax)
+  }
 
   // Ghost fill
   sectorRectPath(ctx, S, xMin, yMin, xMax, yMax)
@@ -492,6 +540,7 @@ export function FanCanvas({
   zones,
   selectedZoneId,
   drawMode,
+  snapToGrid = false,
   onZoneSelect,
   onZoneCreate,
   onZoneUpdate,
@@ -506,6 +555,7 @@ export function FanCanvas({
   const zonesRef       = useRef<EditorZone[]>(zones)
   const selectedIdRef  = useRef<string | null>(selectedZoneId)
   const drawModeRef    = useRef<boolean>(drawMode)
+  const snapToGridRef  = useRef<boolean>(snapToGrid)
   const presetScaleRef = useRef(presetScale)
   const presetRootRef  = useRef(presetRoot)
   const presetOctaveRef = useRef(presetOctave)
@@ -516,6 +566,7 @@ export function FanCanvas({
   useEffect(() => { zonesRef.current      = zones },          [zones])
   useEffect(() => { selectedIdRef.current = selectedZoneId }, [selectedZoneId])
   useEffect(() => { drawModeRef.current   = drawMode },       [drawMode])
+  useEffect(() => { snapToGridRef.current = snapToGrid },     [snapToGrid])
   useEffect(() => { presetScaleRef.current = presetScale }, [presetScale])
   useEffect(() => { presetRootRef.current = presetRoot }, [presetRoot])
   useEffect(() => { presetOctaveRef.current = presetOctave }, [presetOctave])
@@ -619,7 +670,7 @@ export function FanCanvas({
       // Draw in-progress ghost if creating a zone
       const d = drag.current
       if (d.type === 'create') {
-        drawCreatePreview(ctx, S, d.startPx, d.startPy, d.curPx, d.curPy)
+        drawCreatePreview(ctx, S, d.startPx, d.startPy, d.curPx, d.curPy, snapToGridRef.current)
       }
 
       rafId = requestAnimationFrame(paint)
@@ -771,7 +822,10 @@ export function FanCanvas({
         newPos = applyEdgeDrag(d.type, d.startPosition, dLx, dLy)
       }
 
-      livePositions.current.set(d.zoneId, newPos)
+      livePositions.current.set(
+        d.zoneId,
+        maybeSnapGesturePosition(newPos, snapToGridRef.current),
+      )
     }
 
     const onUp = (e: MouseEvent) => {
@@ -784,12 +838,16 @@ export function FanCanvas({
       if (d.type === 'create') {
         const { w, h } = sizeRef.current
         const S        = editorSectorGeometry(w, h)
-        const L1       = canvasToLogical(d.startPx, d.startPy, S)
-        const L2       = canvasToLogical(px, py, S)
-        const xMin     = clamp(Math.min(L1.x, L2.x), 0, 1)
-        const xMax     = clamp(Math.max(L1.x, L2.x), 0, 1)
-        const yMin     = clamp(Math.min(L1.y, L2.y), 0, 1)
-        const yMax     = clamp(Math.max(L1.y, L2.y), 0, 1)
+        const L1 = canvasToLogical(d.startPx, d.startPy, S)
+        const L2 = canvasToLogical(px, py, S)
+        let xMin = clamp(Math.min(L1.x, L2.x), 0, 1)
+        let xMax = clamp(Math.max(L1.x, L2.x), 0, 1)
+        let yMin = clamp(Math.min(L1.y, L2.y), 0, 1)
+        let yMax = clamp(Math.max(L1.y, L2.y), 0, 1)
+
+        if (snapToGridRef.current) {
+          ;[xMin, yMin, xMax, yMax] = snapGestureBounds(xMin, yMin, xMax, yMax)
+        }
 
         if (xMax - xMin >= MIN_ZONE_SIZE && yMax - yMin >= MIN_ZONE_SIZE) {
           onZoneCreateRef.current([true, xMin, yMin, xMax, yMax])

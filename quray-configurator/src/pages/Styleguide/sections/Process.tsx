@@ -54,6 +54,7 @@ export function ProcessSections() {
                 totalCount={12}
                 onSelectAll={() => undefined}
                 onClear={() => undefined}
+                onAddToSet={() => undefined}
                 onSendToQuray={() => undefined}
                 onExport={() => undefined}
               />
