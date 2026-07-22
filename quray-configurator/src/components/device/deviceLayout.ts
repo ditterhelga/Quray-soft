@@ -89,12 +89,20 @@ export function deviceModalPanelClassName() {
   return 'relative flex w-full max-w-xl flex-col overflow-hidden rounded-lg border border-border bg-bg-active shadow-xl'
 }
 
+export function deviceModalWidePanelClassName() {
+  return 'relative flex w-full max-w-4xl flex-col overflow-hidden rounded-lg border border-border bg-bg-active shadow-xl'
+}
+
 export function deviceModalHeaderClassName() {
   return 'flex items-center justify-between border-b border-border px-8 py-5'
 }
 
 export function deviceModalBodyClassName() {
   return 'flex max-h-[min(32rem,calc(100vh-6rem))] flex-col gap-8 overflow-y-auto px-8 py-8'
+}
+
+export function deviceModalWideBodyClassName() {
+  return 'flex max-h-[min(48rem,calc(100vh-6rem))] flex-col gap-8 overflow-y-auto px-8 py-8'
 }
 
 export function deviceToolbarActionsClassName() {

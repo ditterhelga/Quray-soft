@@ -21,6 +21,13 @@ export const PRESET_TABLE_HEADER_SETS =
 export const PRESET_TABLE_HEADER_EXPLORE =
   `${PRESET_TABLE_GRID_EXPLORE} pr-6 pl-4 text-sm font-light text-text-muted`
 
+/** Narrower grid for the add-presets picker modal (no actions column). */
+export const PRESET_TABLE_GRID_PICKER =
+  'grid grid-cols-[minmax(0,1fr)_4rem_5.5rem_5rem_minmax(0,max-content)] items-center gap-x-4'
+
+export const PRESET_TABLE_HEADER_PICKER =
+  `${PRESET_TABLE_GRID_PICKER} pr-6 pl-4 text-sm font-light text-text-muted`
+
   export const PRESET_TABLE_ACTIONS_CELL = 'flex items-center justify-end gap-4'
 
 export const PRESET_TABLE_STATUS_HEADER_CELL =

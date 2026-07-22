@@ -11,7 +11,7 @@ import {
   type LibraryFilters,
 } from '@/components/library/filterOptions'
 import { FavouritesToggleButton } from '@/components/ui/FavouritesToggleButton'
-import { SearchField } from '@/components/ui/SearchField'
+import { LibrarySearchField } from '@/components/library/LibrarySearchField'
 
 type LibraryFiltersRowProps = {
   activeTab: LibraryTab
@@ -48,7 +48,7 @@ export function LibraryFiltersRow({
 
   return (
     <div className={libraryFiltersRowClassName()}>
-      <SearchField value={searchQuery} onValueChange={onSearchQueryChange} />
+      <LibrarySearchField value={searchQuery} onValueChange={onSearchQueryChange} />
       {filterKeys.map((key) => (
         <FilterDropdown
           key={key}

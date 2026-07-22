@@ -846,6 +846,12 @@ export function Library({ mode = 'full' }: LibraryProps) {
       return
     }
 
+    const targetSet = sets.find((entry) => entry.id === setId)
+
+    if (!targetSet) {
+      return
+    }
+
     setSets((current) =>
       current.map((entry) =>
         entry.id === setId
@@ -857,24 +863,31 @@ export function Library({ mode = 'full' }: LibraryProps) {
           : entry,
       ),
     )
+
+    setToast({
+      message:
+        presetIds.length === 1
+          ? `${presets.find((entry) => entry.id === presetIds[0])?.name ?? 'Preset'} added to ${targetSet.name}.`
+          : `${presetIds.length} presets added to ${targetSet.name}.`,
+    })
   }
 
-  function handleCreatePresetAndAddToSet(setId: string) {
+  function handleCreateBlankPreset() {
     const existingNames = new Set(presets.map((preset) => preset.name))
     const newPreset = createBlankPreset(existingNames)
 
     setPresets((current) => [newPreset, ...current])
-    setSets((current) =>
-      current.map((entry) =>
-        entry.id === setId
-          ? {
-              ...entry,
-              members: appendSetMembers(entry.members, [newPreset.id]),
-              lastUpdated: new Date(),
-            }
-          : entry,
-      ),
-    )
+
+    return newPreset
+  }
+
+  function handleDiscardBlankPreset(presetId: string) {
+    setPresets((current) => current.filter((preset) => preset.id !== presetId))
+  }
+
+  function handlePickerPresetRenameSave(presetId: string, rawName: string) {
+    const nameToSave = rawName.trim() || 'New preset'
+    handleRenameSave(presetId, nameToSave)
   }
 
   function handleNewSet() {
@@ -1199,7 +1212,9 @@ export function Library({ mode = 'full' }: LibraryProps) {
           setPresetIds={getSetPresetIds(addPresetPickerSet)}
           onClose={() => setAddPresetPickerSetId(null)}
           onAdd={(presetIds) => handleAddPresetsToSet(addPresetPickerSet.id, presetIds)}
-          onCreatePreset={() => handleCreatePresetAndAddToSet(addPresetPickerSet.id)}
+          onCreateBlankPreset={handleCreateBlankPreset}
+          onRenameSave={handlePickerPresetRenameSave}
+          onDiscardPreset={handleDiscardBlankPreset}
         />
       )}
     </>

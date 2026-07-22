@@ -10,6 +10,8 @@ type DeviceModalShellProps = {
   open: boolean
   title: string
   ariaLabel?: string
+  panelClassName?: string
+  bodyClassName?: string
   onClose: () => void
   children: ReactNode
 }
@@ -18,6 +20,8 @@ export function DeviceModalShell({
   open,
   title,
   ariaLabel,
+  panelClassName = deviceModalPanelClassName(),
+  bodyClassName = deviceModalBodyClassName(),
   onClose,
   children,
 }: DeviceModalShellProps) {
@@ -55,7 +59,7 @@ export function DeviceModalShell({
         role="dialog"
         aria-modal="true"
         aria-label={ariaLabel ?? title}
-        className={deviceModalPanelClassName()}
+        className={panelClassName}
         onClick={(event) => event.stopPropagation()}
       >
         <div className={deviceModalHeaderClassName()}>
@@ -69,7 +73,7 @@ export function DeviceModalShell({
             <X size={16} weight="regular" />
           </button>
         </div>
-        <div className={deviceModalBodyClassName()}>{children}</div>
+        <div className={bodyClassName}>{children}</div>
       </div>
     </div>
   )

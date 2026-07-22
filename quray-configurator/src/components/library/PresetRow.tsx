@@ -18,6 +18,7 @@ import { useNavigate } from 'react-router-dom'
 import {
   PRESET_TABLE_ACTIONS_CELL,
   PRESET_TABLE_GRID,
+  PRESET_TABLE_GRID_PICKER,
   PRESET_TABLE_GRID_EXPLORE,
   PRESET_TABLE_GRID_PANEL_OPEN,
   PRESET_TABLE_GRID_SETS,
@@ -121,6 +122,7 @@ function PresetNameColumn({
   bulkSelectionEnabled,
   bulkActive,
   isSelected,
+  selectionLocked = false,
   onToggleSelect,
   onRenameSave,
   onRenameCancel,
@@ -135,6 +137,7 @@ function PresetNameColumn({
   bulkSelectionEnabled: boolean
   bulkActive: boolean
   isSelected: boolean
+  selectionLocked?: boolean
   onToggleSelect?: () => void
   onRenameSave?: (name: string) => void
   onRenameCancel?: () => void
@@ -191,9 +194,14 @@ function PresetNameColumn({
         <SelectionCheckbox
           checked={isSelected}
           compact
+          disabled={selectionLocked}
           onToggle={onToggleSelect}
           ariaLabel={
-            isSelected ? `Deselect ${preset.name}` : `Select ${preset.name}`
+            selectionLocked
+              ? `${preset.name} already in set`
+              : isSelected
+                ? `Deselect ${preset.name}`
+                : `Select ${preset.name}`
           }
           className={`${presetRowCheckboxSlotClassName()} ${presetRowCheckboxNameAlignClassName()} ${presetRowCheckboxVisibilityClassName(bulkActive)}`}
         />
@@ -229,9 +237,14 @@ function PresetNameColumn({
       <SelectionCheckbox
         checked={isSelected}
         compact
+        disabled={selectionLocked}
         onToggle={onToggleSelect}
         ariaLabel={
-          isSelected ? `Deselect ${preset.name}` : `Select ${preset.name}`
+          selectionLocked
+            ? `${preset.name} already in set`
+            : isSelected
+              ? `Deselect ${preset.name}`
+              : `Select ${preset.name}`
         }
         className={`${presetRowCheckboxSlotClassName()} ${presetRowCheckboxNameAlignClassName()} ${presetRowCheckboxVisibilityClassName(bulkActive)}`}
       />
@@ -340,6 +353,8 @@ type PresetRowProps = {
   slotDragHandleAttributes?: DraggableAttributes
   slotDragHandleListeners?: SyntheticListenerMap
   panelOpen?: boolean
+  selectionMode?: boolean
+  selectionLocked?: boolean
 }
 
 export function PresetRow({
@@ -375,6 +390,8 @@ export function PresetRow({
   slotDragHandleAttributes,
   slotDragHandleListeners,
   panelOpen = false,
+  selectionMode = false,
+  selectionLocked = false,
 }: PresetRowProps) {
   const navigate = useNavigate()
   const [versionHistoryOpen, setVersionHistoryOpen] = useState(false)
@@ -393,12 +410,17 @@ export function PresetRow({
   }
 
   function handleRowKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (isRenaming || readOnly) {
+    if (isRenaming || readOnly || selectionLocked) {
       return
     }
 
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
+      if (selectionMode) {
+        onToggleSelect?.()
+        return
+      }
+
       if (splitClickTargets) {
         handleOpenInEditor()
       } else {
@@ -453,7 +475,13 @@ export function PresetRow({
   const favouriteTooltip = isFavourite ? 'Remove from favourites' : 'Add to favourites'
   const rowAriaLabel = `Open preset ${preset.name}`
   const splitClickTargets =
-    variant === 'library' && showZones && !nested && !panelOpen && !readOnly && !isDragOverlay
+    variant === 'library' &&
+    showZones &&
+    !nested &&
+    !panelOpen &&
+    !readOnly &&
+    !isDragOverlay &&
+    !selectionMode
 
   const dragStateClassName = isDragPlaceholder
     ? 'opacity-40'
@@ -464,11 +492,13 @@ export function PresetRow({
   const gridClassName =
     panelOpen
       ? PRESET_TABLE_GRID_PANEL_OPEN
-      : variant === 'explore'
-        ? PRESET_TABLE_GRID_EXPLORE
-        : showZones
-          ? PRESET_TABLE_GRID
-          : PRESET_TABLE_GRID_SETS
+      : selectionMode
+        ? PRESET_TABLE_GRID_PICKER
+        : variant === 'explore'
+          ? PRESET_TABLE_GRID_EXPLORE
+          : showZones
+            ? PRESET_TABLE_GRID
+            : PRESET_TABLE_GRID_SETS
 
   const statusChipValue: StatusChipValue = deviceSyncStatus
     ?? (memberSyncStatus
@@ -505,21 +535,45 @@ export function PresetRow({
     ? 'flex self-stretch items-center justify-center cursor-pointer'
     : ''
 
+  const rowInteractive = !isDragOverlay && !readOnly && !(selectionMode && selectionLocked)
+  const RowTag = selectionMode ? 'div' : 'article'
+
   return (
     <>
-    <article
+    <RowTag
       className={`${presetRowClassName(forceHover, isRenaming, nested)} ${dragStateClassName}`.trim()}
       onClick={
-        isDragOverlay || readOnly
+        !rowInteractive
           ? undefined
-          : splitClickTargets
-            ? handleOpenInEditor
-            : handleRowClick
+          : selectionMode
+            ? () => onToggleSelect?.()
+            : splitClickTargets
+              ? handleOpenInEditor
+              : handleRowClick
       }
-      onKeyDown={isDragOverlay || readOnly ? undefined : handleRowKeyDown}
-      role={isRenaming || isDragOverlay || readOnly ? undefined : 'button'}
-      tabIndex={isRenaming || isDragOverlay || readOnly ? -1 : 0}
-      aria-label={isRenaming || isDragOverlay || readOnly ? undefined : rowAriaLabel}
+      onKeyDown={rowInteractive ? handleRowKeyDown : undefined}
+      role={
+        selectionMode
+          ? 'option'
+          : isRenaming || isDragOverlay || readOnly
+            ? undefined
+            : 'button'
+      }
+      aria-selected={selectionMode ? isSelected : undefined}
+      tabIndex={
+        selectionMode
+          ? selectionLocked
+            ? -1
+            : 0
+          : isRenaming || isDragOverlay || readOnly
+            ? -1
+            : 0
+      }
+      aria-label={
+        selectionMode || isRenaming || isDragOverlay || readOnly
+          ? undefined
+          : rowAriaLabel
+      }
     >
       <div className={gridClassName}>
         <div
@@ -538,9 +592,10 @@ export function PresetRow({
             forceHover={forceHover}
             isRenaming={isRenaming}
             variant={variant}
-            bulkSelectionEnabled={dragHandle ? false : bulkSelectionEnabled}
-            bulkActive={bulkActive}
+            bulkSelectionEnabled={selectionMode || (dragHandle ? false : bulkSelectionEnabled)}
+            bulkActive={selectionMode ? true : bulkActive}
             isSelected={isSelected}
+            selectionLocked={selectionLocked}
             onToggleSelect={onToggleSelect}
             onRenameSave={onRenameSave}
             onRenameCancel={onRenameCancel}
@@ -550,7 +605,7 @@ export function PresetRow({
           />
         </div>
 
-        {!panelOpen && variant === 'library' && (
+        {!panelOpen && variant === 'library' && !selectionMode && (
           <div aria-hidden="true" />
         )}
 
@@ -613,7 +668,7 @@ export function PresetRow({
           <div className={PRESET_TABLE_STATUS_CELL}>
             <StatusChipCell
               status={statusChipValue}
-              onAction={onStatusChipSend}
+              onAction={selectionMode ? undefined : onStatusChipSend}
             />
           </div>
         )}
@@ -630,6 +685,12 @@ export function PresetRow({
           </div>
         ) : readOnly ? (
           <span aria-hidden="true" />
+        ) : selectionMode ? (
+          selectionLocked ? (
+            <span className="shrink-0 text-xs font-light text-text-muted">Already in set</span>
+          ) : (
+            <span aria-hidden="true" />
+          )
         ) : splitClickTargets ? null : (
         <div className={PRESET_TABLE_ACTIONS_CELL}>
           {favouriteStar}
@@ -669,12 +730,14 @@ export function PresetRow({
         </div>
         )}
       </div>
-    </article>
+    </RowTag>
+    {!selectionMode && (
     <VersionHistoryModal
       open={versionHistoryOpen}
       presetName={preset.name}
       onClose={() => setVersionHistoryOpen(false)}
     />
+    )}
     </>
   )
 }

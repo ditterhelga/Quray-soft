@@ -21,6 +21,7 @@ type SelectionCheckboxProps = {
   checked: boolean
   indeterminate?: boolean
   compact?: boolean
+  disabled?: boolean
   onToggle?: () => void
   ariaLabel?: string
   className?: string
@@ -30,6 +31,7 @@ export function SelectionCheckbox({
   checked,
   indeterminate = false,
   compact = false,
+  disabled = false,
   onToggle,
   ariaLabel = 'Select preset',
   className = 'opacity-100',
@@ -40,11 +42,18 @@ export function SelectionCheckbox({
       role="checkbox"
       aria-checked={indeterminate ? 'mixed' : checked}
       aria-label={ariaLabel}
+      disabled={disabled}
       onClick={(event) => {
         event.stopPropagation()
+        if (disabled) {
+          return
+        }
+
         onToggle?.()
       }}
-      className={`${selectionCheckboxButtonClassName(compact)} ${className}`.trim()}
+      className={`${selectionCheckboxButtonClassName(compact)} ${className} ${
+        disabled ? 'cursor-not-allowed opacity-70' : ''
+      }`.trim()}
     >
       <span
         className={selectionCheckboxBoxClassName(checked, indeterminate)}
