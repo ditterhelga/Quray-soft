@@ -1,5 +1,5 @@
 export const PRESET_TABLE_GRID =
-  'grid grid-cols-[minmax(0,1fr)_2rem_5rem_9rem_5rem_8rem] items-center gap-x-8'
+  'grid grid-cols-[minmax(0,1fr)_2rem_5rem_9rem_6rem_8rem] items-center gap-x-8'
 
 export const PRESET_TABLE_GRID_PANEL_OPEN =
   'grid grid-cols-[minmax(0,1fr)_8rem] items-center gap-x-8'
@@ -23,10 +23,14 @@ export const PRESET_TABLE_HEADER_EXPLORE =
 
   export const PRESET_TABLE_ACTIONS_CELL = 'flex items-center justify-end gap-4'
 
-export const PRESET_TABLE_STATUS_HEADER_CELL = 'text-center'
+export const PRESET_TABLE_STATUS_HEADER_CELL =
+  'ml-2 inline-flex w-[30px] justify-center'
 
 export const PRESET_TABLE_STATUS_CELL =
-  'flex items-center justify-center place-self-center text-center'
+  'flex items-center justify-start pl-2'
+
+/** 12px right offset for the favourite star in the combined status/actions column. */
+export const PRESET_TABLE_FAVOURITE_STAR_OFFSET = 'ml-3'
 
 export const PRESET_TABLE_ZONES_CELL_LIBRARY = 'flex justify-center'
 

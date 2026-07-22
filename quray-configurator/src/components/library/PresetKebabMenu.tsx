@@ -1,6 +1,7 @@
 import {
   ArrowSquareOut,
   ArrowsLeftRight,
+  ClockCounterClockwise,
   Copy,
   DownloadSimple,
   FolderPlus,
@@ -36,6 +37,7 @@ type PresetKebabMenuItem = {
 
 const PRESET_KEBAB_MENU_ITEMS: PresetKebabMenuItem[] = [
   { id: 'open', label: 'Open in editor', icon: ArrowSquareOut },
+  { id: 'version-history', label: 'Version history', icon: ClockCounterClockwise },
   { id: 'send-to-quray', label: 'Send to Quray', icon: UploadSimple },
   { id: 'add-to-set', label: 'Add to set', icon: FolderPlus },
   { id: 'duplicate', label: 'Duplicate', icon: Copy, dividerBefore: true },
@@ -54,6 +56,7 @@ const NESTED_SET_KEBAB_MENU_ITEMS: PresetKebabMenuItem[] = [
   { id: 'remove-from-set', label: 'Remove from set', icon: Minus },
   { id: 'move-to-set', label: 'Move to set', icon: ArrowsLeftRight },
   { id: 'open', label: 'Open in editor', icon: ArrowSquareOut, dividerBefore: true },
+  { id: 'version-history', label: 'Version history', icon: ClockCounterClockwise },
 ]
 
 export type PresetKebabMenuVariant = 'library' | 'explore' | 'nested-set'

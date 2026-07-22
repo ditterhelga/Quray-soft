@@ -1,5 +1,10 @@
 import { useState } from 'react'
-import { ArrowSquareOut, CaretDown, Star } from '@phosphor-icons/react'
+import {
+  ArrowSquareOut,
+  CaretDown,
+  PencilSimple,
+  Star,
+} from '@phosphor-icons/react'
 import {
   presetDetailPanelAccordionCaretClassName,
   presetDetailPanelAccordionHeaderClassName,
@@ -24,6 +29,7 @@ import {
   presetRowActionTooltipClassName,
   presetRowFavouriteButtonClassName,
 } from '@/components/library/presetRowActions'
+import { PresetNameEditor } from '@/components/library/PresetRow'
 import { CompactOutputChip, formatOutputLabel } from '@/components/ui/Badge'
 import { getPresetSyncStatusMeta } from '@/components/ui/StatusChip'
 import { Tooltip } from '@/components/ui/Tooltip'
@@ -39,6 +45,7 @@ type PresetDetailPanelBodyProps = {
   isFavourite: boolean
   onToggleFavourite: () => void
   onNavigateToSet: (setId: string) => void
+  onRenameSave?: (name: string) => void
 }
 
 export function PresetDetailPanelBody({
@@ -48,9 +55,11 @@ export function PresetDetailPanelBody({
   isFavourite,
   onToggleFavourite,
   onNavigateToSet,
+  onRenameSave,
 }: PresetDetailPanelBodyProps) {
   const isExplore = variant === 'explore'
   const [zonesExpanded, setZonesExpanded] = useState(true)
+  const [isEditingName, setIsEditingName] = useState(false)
   const zoneCount = preset.zones.length
   const statusMeta = getPresetSyncStatusMeta(preset.syncStatus)
   const StatusIcon = statusMeta.Icon
@@ -74,7 +83,38 @@ export function PresetDetailPanelBody({
             />
           </button>
         </Tooltip>
-        <h2 className={presetDetailPanelTitleClassName()}>{preset.name}</h2>
+        {isEditingName && !isExplore && onRenameSave ? (
+          <div className="min-w-0 flex-1">
+            <PresetNameEditor
+              initialName={preset.name}
+              onSave={(name) => {
+                setIsEditingName(false)
+                onRenameSave(name)
+              }}
+              onCancel={() => setIsEditingName(false)}
+            />
+          </div>
+        ) : !isExplore && onRenameSave ? (
+          <div className="group flex min-w-0 flex-1 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsEditingName(true)}
+              className={`${presetDetailPanelTitleClassName()} cursor-text bg-transparent text-left`}
+            >
+              {preset.name}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsEditingName(true)}
+              aria-label="Rename preset"
+              className="shrink-0 text-text-muted opacity-0 transition-opacity duration-[120ms] group-hover:opacity-100 hover:text-text-primary"
+            >
+              <PencilSimple size={16} weight="regular" aria-hidden="true" />
+            </button>
+          </div>
+        ) : (
+          <h2 className={presetDetailPanelTitleClassName()}>{preset.name}</h2>
+        )}
       </div>
 
       <section className={presetDetailPanelSectionClassName()}>

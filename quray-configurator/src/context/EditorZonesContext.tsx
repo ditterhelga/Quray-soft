@@ -27,7 +27,7 @@ import {
   setZoneClipboard,
 } from '@/utils/zoneClipboard'
 import { buildScaleNotes, distributeNotes } from '@/utils/scales'
-import { useUndoHistory } from '@/utils/undoHistory'
+import { useUndoHistory, type HistoryStackEntry } from '@/utils/undoHistory'
 
 function shufflePalette(arr: string[]): string[] {
   const a = [...arr]
@@ -102,6 +102,8 @@ type EditorZonesContextValue = {
   redo: () => void
   canUndo: boolean
   canRedo: boolean
+  pastEntries: HistoryStackEntry[]
+  futureEntries: HistoryStackEntry[]
 }
 
 const EditorZonesContext = createContext<EditorZonesContextValue | null>(null)
@@ -194,7 +196,17 @@ export function EditorZonesProvider({
   }, [])
   const colorPoolRef = useRef<string[]>(shufflePalette([...ZONE_PALETTE]))
 
-  const { push: historyPush, undo, redo, clear: historyClear, replaceLast, canUndo, canRedo } = useUndoHistory(100)
+  const {
+    push: historyPush,
+    undo,
+    redo,
+    clear: historyClear,
+    replaceLast,
+    canUndo,
+    canRedo,
+    pastEntries,
+    futureEntries,
+  } = useUndoHistory(100)
 
   // Synchronous mirrors of the latest zones/selection. These are updated
   // inside applyZones (NOT via useEffect) so that two commits fired in the same
@@ -603,6 +615,8 @@ export function EditorZonesProvider({
         redo,
         canUndo,
         canRedo,
+        pastEntries,
+        futureEntries,
       }}
     >
       {children}

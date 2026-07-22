@@ -26,6 +26,14 @@ export type HistoryCommand = {
   description?: string
 }
 
+/** Lightweight, UI-safe snapshot of a stack entry (no closures). */
+export type HistoryStackEntry = {
+  id: string
+  description?: string
+}
+
+type StoredCommand = HistoryCommand & { id: string }
+
 export type UseUndoHistory = {
   /** Add a command and clear the redo stack. Does NOT call redo(). */
   push: (command: HistoryCommand) => void
@@ -38,27 +46,41 @@ export type UseUndoHistory = {
   replaceLast: (command: HistoryCommand) => void
   canUndo: boolean
   canRedo: boolean
+  /** Applied commands, oldest first. */
+  pastEntries: HistoryStackEntry[]
+  /** Undone commands, next-to-redo first. */
+  futureEntries: HistoryStackEntry[]
 }
 
 const DEFAULT_MAX_SIZE = 100
 
+function toEntry(command: StoredCommand): HistoryStackEntry {
+  return { id: command.id, description: command.description }
+}
+
 export function useUndoHistory(maxSize: number = DEFAULT_MAX_SIZE): UseUndoHistory {
   // The stacks live in refs so push/undo/redo are stable and never go stale.
-  // `canUndo`/`canRedo` are mirrored into state so consumers re-render when
-  // the availability of undo/redo changes (e.g. to toggle button `disabled`).
-  const pastRef = useRef<HistoryCommand[]>([])
-  const futureRef = useRef<HistoryCommand[]>([])
+  // Entry snapshots + canUndo/canRedo are mirrored into state so consumers
+  // re-render when history changes.
+  const pastRef = useRef<StoredCommand[]>([])
+  const futureRef = useRef<StoredCommand[]>([])
+  const nextIdRef = useRef(0)
   const [canUndo, setCanUndo] = useState(false)
   const [canRedo, setCanRedo] = useState(false)
+  const [pastEntries, setPastEntries] = useState<HistoryStackEntry[]>([])
+  const [futureEntries, setFutureEntries] = useState<HistoryStackEntry[]>([])
 
   const syncFlags = useCallback(() => {
     setCanUndo(pastRef.current.length > 0)
     setCanRedo(futureRef.current.length > 0)
+    setPastEntries(pastRef.current.map(toEntry))
+    setFutureEntries(futureRef.current.map(toEntry))
   }, [])
 
   const push = useCallback(
     (command: HistoryCommand) => {
-      pastRef.current.push(command)
+      nextIdRef.current += 1
+      pastRef.current.push({ ...command, id: `hist-${nextIdRef.current}` })
       if (pastRef.current.length > maxSize) {
         pastRef.current.shift()
       }
@@ -99,8 +121,23 @@ export function useUndoHistory(maxSize: number = DEFAULT_MAX_SIZE): UseUndoHisto
 
   const replaceLast = useCallback((command: HistoryCommand) => {
     if (pastRef.current.length === 0) return
-    pastRef.current[pastRef.current.length - 1] = command
-  }, [])
+    const last = pastRef.current[pastRef.current.length - 1]
+    pastRef.current[pastRef.current.length - 1] = {
+      ...command,
+      id: last.id,
+    }
+    syncFlags()
+  }, [syncFlags])
 
-  return { push, undo, redo, clear, replaceLast, canUndo, canRedo }
+  return {
+    push,
+    undo,
+    redo,
+    clear,
+    replaceLast,
+    canUndo,
+    canRedo,
+    pastEntries,
+    futureEntries,
+  }
 }

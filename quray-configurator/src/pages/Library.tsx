@@ -1143,7 +1143,7 @@ export function Library({ mode = 'full' }: LibraryProps) {
                 onSendToQuray={() => handleSendPresetToQuray(selectedPreset.id)}
                 onNavigateToSet={handleNavigateToSet}
                 onDuplicate={() => handlePanelPresetAction('duplicate', selectedPreset.id)}
-                onRename={() => handlePanelPresetAction('rename', selectedPreset.id)}
+                onRenameSave={(name) => handleRenameSave(selectedPreset.id, name)}
                 onAddToSet={() => handlePanelPresetAction('add-to-set', selectedPreset.id)}
                 onExport={() => handlePanelPresetAction('export', selectedPreset.id)}
                 onDelete={() => handlePanelPresetAction('delete', selectedPreset.id)}

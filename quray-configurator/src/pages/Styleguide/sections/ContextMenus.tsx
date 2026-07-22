@@ -121,9 +121,10 @@ export function ContextMenusSections() {
         </div>
         <UsageNote>
           Click kebab to open · portal-anchored dropdown · flips upward near the viewport
-          bottom · same positioning as Library rows · library variant includes Rename
-          (inline edit in the row, no modal) and Duplicate; explore variant swaps to Add to
-          library / Open in editor / Export · <Code>variant</Code> = "library" | "explore".
+          bottom · same positioning as Library rows · library variant includes Open in
+          editor, Version history, Rename (inline edit in the row, no modal) and Duplicate;
+          explore variant swaps to Add to library / Open in editor / Export ·{' '}
+          <Code>variant</Code> = "library" | "explore".
         </UsageNote>
       </Section>
 

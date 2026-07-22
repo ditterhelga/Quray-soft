@@ -1,16 +1,19 @@
 import {
   ArrowClockwise,
   ArrowCounterClockwise,
+  Clock,
   Plus,
   UploadSimple,
 } from '@phosphor-icons/react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { FanCanvas } from '@/components/editor/FanCanvas'
+import { HistoryModal } from '@/components/editor/HistoryModal'
 import { ZoneSettings } from '@/components/editor/ZoneSettings'
 import { createDefaultMapping } from '@/components/editor/zoneMappings'
 import { Toast } from '@/components/ui/Toast'
 import { ToggleSwitch } from '@/components/ui/ToggleSwitch'
+import { Tooltip } from '@/components/ui/Tooltip'
 import { ZONE_PALETTE } from '@/constants/zonePalette'
 import { findEditorPreset } from '@/data/editorPresets'
 import { useEditorZones } from '@/context/EditorZonesContext'
@@ -65,11 +68,14 @@ export function Editor() {
     redo,
     canUndo,
     canRedo,
+    pastEntries,
+    futureEntries,
     presetName,
     setPresetName,
   } = useEditorZones()
   const [drawMode, setDrawMode] = useState(false)
   const [snapToGrid, setSnapToGrid] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
 
   const zoneIdCounter = useId()
   const canvasContainerRef = useRef<HTMLDivElement>(null)
@@ -247,25 +253,42 @@ export function Editor() {
                 </button>
               </div>
 
-              <div className="ml-auto flex items-center gap-2">
-                <button
-                  type="button"
-                  className={outlinedButtonClassName}
-                  onClick={undo}
-                  disabled={!canUndo}
-                  aria-label="Undo"
-                >
-                  <ArrowCounterClockwise size={16} weight="regular" className="shrink-0" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  className={outlinedButtonClassName}
-                  onClick={redo}
-                  disabled={!canRedo}
-                  aria-label="Redo"
-                >
-                  <ArrowClockwise size={16} weight="regular" className="shrink-0" aria-hidden="true" />
-                </button>
+              <div className="ml-auto flex items-center">
+                <Tooltip content="History" side="top">
+                  <button
+                    type="button"
+                    className={outlinedButtonClassName}
+                    onClick={() => setHistoryOpen(true)}
+                    aria-label="History"
+                  >
+                    <Clock size={18} weight="regular" className="shrink-0" aria-hidden="true" />
+                  </button>
+                </Tooltip>
+                <div
+                  className="mx-3 h-6 w-px shrink-0 bg-border"
+                  role="separator"
+                  aria-hidden="true"
+                />
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    className={outlinedButtonClassName}
+                    onClick={undo}
+                    disabled={!canUndo}
+                    aria-label="Undo"
+                  >
+                    <ArrowCounterClockwise size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className={outlinedButtonClassName}
+                    onClick={redo}
+                    disabled={!canRedo}
+                    aria-label="Redo"
+                  >
+                    <ArrowClockwise size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             </div>
           </header>
@@ -376,6 +399,14 @@ export function Editor() {
           />
         </aside>
       </div>
+      <HistoryModal
+        open={historyOpen}
+        onClose={() => setHistoryOpen(false)}
+        pastEntries={pastEntries}
+        futureEntries={futureEntries}
+        onUndo={undo}
+        onRedo={redo}
+      />
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import {
-  ArrowSquareOut,
   DotsSixVertical,
+  Info,
   Minus,
   Plus,
   Star,
@@ -21,11 +21,13 @@ import {
   PRESET_TABLE_GRID_EXPLORE,
   PRESET_TABLE_GRID_PANEL_OPEN,
   PRESET_TABLE_GRID_SETS,
+  PRESET_TABLE_FAVOURITE_STAR_OFFSET,
   PRESET_TABLE_STATUS_CELL,
   PRESET_TABLE_ZONES_CELL_LIBRARY,
 } from '@/components/library/presetTableLayout'
 import { DeviceSlotKebabMenu } from '@/components/device/DeviceSlotKebabMenu'
 import { PresetKebabMenu } from '@/components/library/PresetKebabMenu'
+import { VersionHistoryModal } from '@/components/library/VersionHistoryModal'
 import {
   presetRowActionButtonClassName,
   presetRowActionTooltipClassName,
@@ -140,16 +142,6 @@ function PresetNameColumn({
   dragHandleAttributes?: DraggableAttributes
   dragHandleListeners?: SyntheticListenerMap
 }) {
-  const nameBlock = isRenaming ? (
-    <PresetNameEditor
-      initialName={preset.name}
-      onSave={(name) => onRenameSave?.(name)}
-      onCancel={() => onRenameCancel?.()}
-    />
-  ) : (
-    <PresetNameLine name={preset.name} forceHover={forceHover} />
-  )
-
   function formatOutputShort(outputType: string): string {
     if (outputType === 'MIDI Note') return 'Note'
     if (outputType === 'MIDI CC') return 'CC'
@@ -176,6 +168,23 @@ function PresetNameColumn({
     return parts.length > 0 ? <TagNames tags={parts} /> : null
   })()
 
+  const nameBlock = isRenaming ? (
+    <PresetNameEditor
+      initialName={preset.name}
+      onSave={(name) => onRenameSave?.(name)}
+      onCancel={() => onRenameCancel?.()}
+    />
+  ) : (
+    <PresetNameLine name={preset.name} forceHover={forceHover} />
+  )
+
+  const nameContent = (
+    <>
+      {nameBlock}
+      {subLine}
+    </>
+  )
+
   if (bulkSelectionEnabled && bulkActive) {
     return (
       <div className={presetRowNameWithCheckboxRowClassName()}>
@@ -188,10 +197,7 @@ function PresetNameColumn({
           }
           className={`${presetRowCheckboxSlotClassName()} ${presetRowCheckboxNameAlignClassName()} ${presetRowCheckboxVisibilityClassName(bulkActive)}`}
         />
-        <div className="min-w-0">
-          {nameBlock}
-          {subLine}
-        </div>
+        <div className="min-w-0">{nameContent}</div>
       </div>
     )
   }
@@ -209,21 +215,13 @@ function PresetNameColumn({
         >
           <DotsSixVertical size={16} weight="regular" aria-hidden="true" />
         </button>
-        <div className="min-w-0">
-          {nameBlock}
-          {subLine}
-        </div>
+        <div className="min-w-0">{nameContent}</div>
       </div>
     )
   }
 
   if (!bulkSelectionEnabled) {
-    return (
-      <>
-        {nameBlock}
-        {subLine}
-      </>
-    )
+    return nameContent
   }
 
   return (
@@ -237,10 +235,7 @@ function PresetNameColumn({
         }
         className={`${presetRowCheckboxSlotClassName()} ${presetRowCheckboxNameAlignClassName()} ${presetRowCheckboxVisibilityClassName(bulkActive)}`}
       />
-      <div className="min-w-0">
-        {nameBlock}
-        {subLine}
-      </div>
+      <div className="min-w-0">{nameContent}</div>
     </div>
   )
 }
@@ -251,7 +246,7 @@ type PresetNameEditorProps = {
   onCancel: () => void
 }
 
-function PresetNameEditor({ initialName, onSave, onCancel }: PresetNameEditorProps) {
+export function PresetNameEditor({ initialName, onSave, onCancel }: PresetNameEditorProps) {
   const [value, setValue] = useState(initialName)
   const inputRef = useRef<HTMLInputElement>(null)
   const committedRef = useRef(false)
@@ -382,6 +377,7 @@ export function PresetRow({
   panelOpen = false,
 }: PresetRowProps) {
   const navigate = useNavigate()
+  const [versionHistoryOpen, setVersionHistoryOpen] = useState(false)
 
   function handleRowClick() {
     if (isRenaming || readOnly) {
@@ -403,15 +399,23 @@ export function PresetRow({
 
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
-      handleRowClick()
+      if (splitClickTargets) {
+        handleOpenInEditor()
+      } else {
+        handleRowClick()
+      }
     }
   }
 
-  function handleOpenInEditor(event: MouseEvent) {
-    event.stopPropagation()
+  function handleOpenInEditor(event?: MouseEvent) {
+    if (isRenaming || readOnly) {
+      return
+    }
 
-    if (nested) {
-      onPresetAction?.('open', preset.id)
+    event?.stopPropagation()
+
+    if (onPresetAction) {
+      onPresetAction('open', preset.id)
       return
     }
 
@@ -429,11 +433,27 @@ export function PresetRow({
   }
 
   function handlePresetAction(actionId: string, presetId: string) {
+    if (actionId === 'version-history') {
+      setVersionHistoryOpen(true)
+      return
+    }
+
     onPresetAction?.(actionId, presetId)
+  }
+
+  function handleDetailPanelClick(event: MouseEvent) {
+    event.stopPropagation()
+    handleRowClick()
+  }
+
+  function handleInteractiveControlClick(event: MouseEvent) {
+    event.stopPropagation()
   }
 
   const favouriteTooltip = isFavourite ? 'Remove from favourites' : 'Add to favourites'
   const rowAriaLabel = `Open preset ${preset.name}`
+  const splitClickTargets =
+    variant === 'library' && showZones && !nested && !panelOpen && !readOnly && !isDragOverlay
 
   const dragStateClassName = isDragPlaceholder
     ? 'opacity-40'
@@ -457,17 +477,62 @@ export function PresetRow({
 
   const usesAlignedSetsGrid = !panelOpen && variant === 'library' && !showZones
 
+  const favouriteStar = showFavourite ? (
+    <Tooltip
+      content={favouriteTooltip}
+      className={presetRowActionTooltipClassName}
+    >
+      <button
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation()
+          onToggleFavourite()
+        }}
+        className={presetRowFavouriteButtonClassName()}
+        aria-label={favouriteTooltip}
+        aria-pressed={isFavourite}
+      >
+        <Star
+          size={18}
+          weight={isFavourite ? 'fill' : 'regular'}
+          aria-hidden="true"
+        />
+      </button>
+    </Tooltip>
+  ) : null
+
+  const zoneBCellClassName = splitClickTargets
+    ? 'flex self-stretch items-center justify-center cursor-pointer'
+    : ''
+
   return (
+    <>
     <article
       className={`${presetRowClassName(forceHover, isRenaming, nested)} ${dragStateClassName}`.trim()}
-      onClick={isDragOverlay || readOnly ? undefined : handleRowClick}
+      onClick={
+        isDragOverlay || readOnly
+          ? undefined
+          : splitClickTargets
+            ? handleOpenInEditor
+            : handleRowClick
+      }
       onKeyDown={isDragOverlay || readOnly ? undefined : handleRowKeyDown}
       role={isRenaming || isDragOverlay || readOnly ? undefined : 'button'}
       tabIndex={isRenaming || isDragOverlay || readOnly ? -1 : 0}
       aria-label={isRenaming || isDragOverlay || readOnly ? undefined : rowAriaLabel}
     >
       <div className={gridClassName}>
-        <div className={variant === 'explore' ? 'min-w-0 pl-4' : nested ? setNestedPresetNameCellClassName() : 'min-w-0'}>
+        <div
+          className={
+            variant === 'explore'
+              ? 'min-w-0 pl-4'
+              : nested
+                ? setNestedPresetNameCellClassName()
+                : splitClickTargets
+                  ? 'flex min-w-0 self-stretch flex-col justify-center'
+                  : 'min-w-0'
+          }
+        >
           <PresetNameColumn
             preset={preset}
             forceHover={forceHover}
@@ -490,7 +555,9 @@ export function PresetRow({
         )}
 
         {!panelOpen && showZones && (
-          <div className={`flex justify-center ${variant === 'library' ? PRESET_TABLE_ZONES_CELL_LIBRARY : ''}`}>
+          <div
+            className={`flex justify-center ${variant === 'library' ? PRESET_TABLE_ZONES_CELL_LIBRARY : ''} ${zoneBCellClassName}`}
+          >
             <ZoneBadge count={preset.zoneCount} />
           </div>
         )}
@@ -500,12 +567,49 @@ export function PresetRow({
         )}
 
         {!panelOpen && (
-          <div className={`text-center ${presetRelativeTimeClassName()}`}>
+          <div
+            className={`text-center ${presetRelativeTimeClassName()} ${zoneBCellClassName}`}
+          >
             {formatRelativeTime(preset.lastUpdated)}
           </div>
         )}
 
-        {!panelOpen && variant === 'library' && (
+        {!panelOpen && variant === 'library' && splitClickTargets && (
+          <div
+            className="col-span-2 flex items-center self-stretch pl-2"
+            onClick={handleInteractiveControlClick}
+          >
+            <div className="flex items-center" onClick={handleInteractiveControlClick}>
+              <StatusChipCell
+                status={statusChipValue}
+                onAction={onStatusChipSend}
+              />
+            </div>
+            <span className="flex-1" aria-hidden="true" />
+            <span className={PRESET_TABLE_FAVOURITE_STAR_OFFSET}>{favouriteStar}</span>
+            <span className="flex-1" aria-hidden="true" />
+            <div className={presetRowSecondaryActionsClassName(forceHover)}>
+              <Tooltip content="Details" className={presetRowActionTooltipClassName}>
+                <button
+                  type="button"
+                  onClick={handleDetailPanelClick}
+                  className={presetRowActionButtonClassName()}
+                  aria-label="Details"
+                >
+                  <Info size={18} weight="regular" aria-hidden="true" />
+                </button>
+              </Tooltip>
+              <PresetKebabMenu
+                presetId={preset.id}
+                variant="library"
+                forceOpen={forceKebabOpen}
+                onItemSelect={handlePresetAction}
+              />
+            </div>
+          </div>
+        )}
+
+        {!panelOpen && variant === 'library' && !splitClickTargets && (
           <div className={PRESET_TABLE_STATUS_CELL}>
             <StatusChipCell
               status={statusChipValue}
@@ -526,31 +630,9 @@ export function PresetRow({
           </div>
         ) : readOnly ? (
           <span aria-hidden="true" />
-        ) : (
+        ) : splitClickTargets ? null : (
         <div className={PRESET_TABLE_ACTIONS_CELL}>
-          {showFavourite && (
-            <Tooltip
-              content={favouriteTooltip}
-              className={presetRowActionTooltipClassName}
-            >
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  onToggleFavourite()
-                }}
-                className={presetRowFavouriteButtonClassName()}
-                aria-label={favouriteTooltip}
-                aria-pressed={isFavourite}
-              >
-                <Star
-                  size={18}
-                  weight={isFavourite ? 'fill' : 'regular'}
-                  aria-hidden="true"
-                />
-              </button>
-            </Tooltip>
-          )}
+          {favouriteStar}
           <div className={presetRowSecondaryActionsClassName(forceHover)}>
             {nested && !isDragOverlay && (
               <Tooltip content="Remove from set" className={presetRowActionTooltipClassName}>
@@ -576,18 +658,6 @@ export function PresetRow({
                 </button>
               </Tooltip>
             ) : (
-              <Tooltip content="Open in editor" className={presetRowActionTooltipClassName}>
-                <button
-                  type="button"
-                  onClick={handleOpenInEditor}
-                  className={presetRowActionButtonClassName()}
-                  aria-label="Open in editor"
-                >
-                  <ArrowSquareOut size={18} weight="regular" aria-hidden="true" />
-                </button>
-              </Tooltip>
-            )}
-            {variant !== 'explore' && (
               <PresetKebabMenu
                 presetId={preset.id}
                 variant={nested ? 'nested-set' : variant}
@@ -600,6 +670,12 @@ export function PresetRow({
         )}
       </div>
     </article>
+    <VersionHistoryModal
+      open={versionHistoryOpen}
+      presetName={preset.name}
+      onClose={() => setVersionHistoryOpen(false)}
+    />
+    </>
   )
 }
 

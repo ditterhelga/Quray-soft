@@ -1,8 +1,9 @@
+import { useState } from 'react'
 import {
+  ClockCounterClockwise,
   CopySimple,
   Export,
   FolderPlus,
-  PencilSimple,
   Trash,
   X,
 } from '@phosphor-icons/react'
@@ -22,6 +23,7 @@ import {
   presetDetailPanelSendToQurayButtonClassName,
 } from '@/components/library/presetDetailPanelLayout'
 import { presetRowActionTooltipClassName } from '@/components/library/presetRowActions'
+import { VersionHistoryModal } from '@/components/library/VersionHistoryModal'
 import { Button } from '@/components/ui/Button'
 import { Tooltip } from '@/components/ui/Tooltip'
 import type { Preset, Set as LibrarySet } from '@/types'
@@ -40,7 +42,7 @@ type PresetDetailPanelProps = {
   onSendToQuray?: () => void
   onNavigateToSet?: (setId: string) => void
   onDuplicate?: () => void
-  onRename?: () => void
+  onRenameSave?: (name: string) => void
   onAddToSet?: () => void
   onExport?: () => void
   onDelete?: () => void
@@ -48,7 +50,7 @@ type PresetDetailPanelProps = {
 
 const LIBRARY_SECONDARY_ACTIONS = [
   { id: 'duplicate', label: 'Duplicate', icon: CopySimple },
-  { id: 'rename', label: 'Rename', icon: PencilSimple },
+  { id: 'version-history', label: 'Version history', icon: ClockCounterClockwise },
   { id: 'add-to-set', label: 'Add to set', icon: FolderPlus },
   { id: 'export', label: 'Export', icon: Export },
 ] as const
@@ -65,12 +67,13 @@ export function PresetDetailPanel({
   onSendToQuray,
   onNavigateToSet,
   onDuplicate,
-  onRename,
+  onRenameSave,
   onAddToSet,
   onExport,
   onDelete,
 }: PresetDetailPanelProps) {
   const isExplore = variant === 'explore'
+  const [versionHistoryOpen, setVersionHistoryOpen] = useState(false)
 
   function handleSecondaryAction(
     id: (typeof LIBRARY_SECONDARY_ACTIONS)[number]['id'],
@@ -80,8 +83,8 @@ export function PresetDetailPanel({
       return
     }
 
-    if (id === 'rename') {
-      onRename?.()
+    if (id === 'version-history') {
+      setVersionHistoryOpen(true)
       return
     }
 
@@ -94,6 +97,7 @@ export function PresetDetailPanel({
   }
 
   return (
+    <>
     <aside
       className={presetDetailPanelClassName()}
       role="complementary"
@@ -119,6 +123,7 @@ export function PresetDetailPanel({
         isFavourite={isFavourite}
         onToggleFavourite={onToggleFavourite}
         onNavigateToSet={onNavigateToSet ?? (() => undefined)}
+        onRenameSave={onRenameSave}
       />
 
       <footer className={presetDetailPanelFooterClassName()}>
@@ -182,5 +187,11 @@ export function PresetDetailPanel({
         )}
       </footer>
     </aside>
+    <VersionHistoryModal
+      open={versionHistoryOpen}
+      presetName={preset.name}
+      onClose={() => setVersionHistoryOpen(false)}
+    />
+    </>
   )
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowSquareOut, Star } from '@phosphor-icons/react'
+import { Star } from '@phosphor-icons/react'
 import { PresetRow } from '@/components/library/PresetRow'
 import { SetRow } from '@/components/library/SetRow'
 import { FanVisualization } from '@/components/library/FanVisualization'
@@ -10,7 +10,6 @@ import { PresetTableSelectAllCheckbox } from '@/components/library/PresetTableSe
 import { PresetTableSortHeader } from '@/components/library/PresetTableSortHeader'
 import { presetRowNameWithCheckboxClassName } from '@/components/library/presetRowSelection'
 import {
-  presetRowActionButtonClassName,
   presetRowActionTooltipClassName,
   presetRowFavouriteButtonClassName,
 } from '@/components/library/presetRowActions'
@@ -291,23 +290,16 @@ export function PatternsLibrarySections() {
                   <Star size={18} weight="fill" aria-hidden="true" />
                 </button>
               </Tooltip>
-              <Tooltip content="Open in editor" className={presetRowActionTooltipClassName}>
-                <button
-                  type="button"
-                  className={presetRowActionButtonClassName()}
-                  aria-label="Open in editor"
-                >
-                  <ArrowSquareOut size={18} weight="regular" aria-hidden="true" />
-                </button>
-              </Tooltip>
             </div>
           </div>
         </div>
         <UsageNote>
           Lightness ladder on row/actions · status icon chips vertically centered in row ·
-          star/open tooltips above icons (centered, font-light muted text) · row is
-          clickable except during rename · the row's overflow menu is documented under
-          Context Menus → Preset Kebab Menu.
+          name click / row double-click opens editor · open affordance icon appears after
+          the name on hover · name column opens editor; rest of row opens detail panel ·
+          status chip and star grouped with gap-6 · kebab separated by grid gap-x-8 ·
+          star/kebab tooltips · Version history lives in the kebab · the row's overflow menu
+          is documented under Context Menus → Preset Kebab Menu.
         </UsageNote>
       </Section>
 
@@ -440,7 +432,7 @@ export function PatternsLibrarySections() {
               onSendToQuray={() => undefined}
               onNavigateToSet={() => undefined}
               onDuplicate={() => undefined}
-              onRename={() => undefined}
+              onRenameSave={() => undefined}
               onAddToSet={() => undefined}
               onExport={() => undefined}
               onDelete={() => undefined}
